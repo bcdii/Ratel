@@ -48,9 +48,9 @@ async function main() {
         main: 'dist/main.js',
         // Declared so the packager collects them from node_modules below.
         dependencies: {
-          '@ratel/core': pkg.version,
-          '@ratel/server': pkg.version,
-          '@ratel/ui': pkg.version,
+          '@ratel-dev/core': pkg.version,
+          '@ratel-dev/server': pkg.version,
+          '@ratel-dev/ui': pkg.version,
           typescript: (await readJson(path.join(repo, 'node_modules/typescript/package.json'))).version,
         },
       },
@@ -66,9 +66,9 @@ async function main() {
     await copy(path.join(src, 'dist'), path.join(nm, '@ratel', name, 'dist'));
     await fs.copyFile(path.join(src, 'package.json'), path.join(nm, '@ratel', name, 'package.json'));
   }
-  await copy(path.join(repo, 'packages/ui/dist'), path.join(nm, '@ratel/ui/dist'));
-  await fs.copyFile(path.join(repo, 'packages/ui/package.json'), path.join(nm, '@ratel/ui/package.json'));
-  // @ratel/core only parses source files: the compiler's single runtime file is enough.
+  await copy(path.join(repo, 'packages/ui/dist'), path.join(nm, '@ratel-dev/ui/dist'));
+  await fs.copyFile(path.join(repo, 'packages/ui/package.json'), path.join(nm, '@ratel-dev/ui/package.json'));
+  // @ratel-dev/core only parses source files: the compiler's single runtime file is enough.
   const ts = path.join(repo, 'node_modules/typescript');
   await copy(path.join(ts, 'lib/typescript.js'), path.join(nm, 'typescript/lib/typescript.js'));
   await fs.copyFile(path.join(ts, 'package.json'), path.join(nm, 'typescript/package.json'));
@@ -80,7 +80,7 @@ async function main() {
     const p = await readJson(file);
     delete p.devDependencies;
     if (name === 'ui') delete p.dependencies; // the UI ships pre-built in dist/
-    if (name === 'server') p.dependencies = { '@ratel/core': p.version, '@ratel/ui': p.version };
+    if (name === 'server') p.dependencies = { '@ratel-dev/core': p.version, '@ratel-dev/ui': p.version };
     if (name === 'core') p.dependencies = { typescript: (await readJson(path.join(ts, 'package.json'))).version };
     await fs.writeFile(file, JSON.stringify(p, null, 2));
   }

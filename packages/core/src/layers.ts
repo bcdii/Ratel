@@ -1,7 +1,7 @@
 /**
  * Architectural layer of a file, inferred from its path only.
  *
- * Pure (no Node imports): the web UI imports it through `@ratel/core/layers`,
+ * Pure (no Node imports): the web UI imports it through `@ratel-dev/core/layers`,
  * so the impact map and the architecture view always agree on where a file belongs.
  */
 

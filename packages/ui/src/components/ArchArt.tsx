@@ -1,4 +1,4 @@
-import type { Layer } from '@ratel/core/layers';
+import type { Layer } from '@ratel-dev/core/layers';
 import type { JSX } from 'react';
 
 /**

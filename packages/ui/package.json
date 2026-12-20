@@ -1,7 +1,7 @@
 {
-  "name": "@ratel/ui",
+  "name": "@ratel-dev/ui",
   "version": "0.1.0",
-  "description": "Ratel web interface (React + Vite). Served locally by @ratel/server.",
+  "description": "Ratel web interface (React + Vite). Served locally by @ratel-dev/server.",
   "license": "MIT",
   "type": "module",
   "exports": {

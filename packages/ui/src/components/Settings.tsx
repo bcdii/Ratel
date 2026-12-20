@@ -63,7 +63,7 @@ export function Settings({ project, theme, onTheme }: { project: ProjectSummary;
         </header>
         <div className="set-row col">
           <div className="set-d">{t('To let Claude Code report the task and open sessions automatically, register the MCP server for this project:')}</div>
-          <code className="set-code">claude mcp add ratel -- npx -y @ratel/mcp --root {project.root}</code>
+          <code className="set-code">claude mcp add ratel -- npx -y @ratel-dev/mcp --root {project.root}</code>
         </div>
       </section>
 

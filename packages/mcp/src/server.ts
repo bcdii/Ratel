@@ -14,7 +14,7 @@ import {
   type AnalysisReport,
   type ChangeIntent,
   type Monitor,
-} from '@ratel/core';
+} from '@ratel-dev/core';
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';

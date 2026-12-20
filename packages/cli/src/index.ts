@@ -25,8 +25,8 @@ import {
   topHubs,
   type AnalysisReport,
   type ChangeIntent,
-} from '@ratel/core';
-import { startUiServer } from '@ratel/server';
+} from '@ratel-dev/core';
+import { startUiServer } from '@ratel-dev/server';
 
 const VERSION = '0.1.0';
 const DEFAULT_UI_PORT = 4319;

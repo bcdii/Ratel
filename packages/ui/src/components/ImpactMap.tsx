@@ -32,7 +32,7 @@ import {
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { api, type AnalysisReport, type ImpactGraphEdge, type ImpactGraphNode } from '../api';
-import { layerOf, type Layer } from '@ratel/core/layers';
+import { layerOf, type Layer } from '@ratel-dev/core/layers';
 import { baseName, STATUS_TITLE } from '../format';
 import { perLocale, plural, t, tr } from '../i18n';
 import { riskTitle } from '../risk-text';

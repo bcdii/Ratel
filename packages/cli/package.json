@@ -1,18 +1,18 @@
 {
-  "name": "@ratel/cli",
+  "name": "@ratel-dev/cli",
   "version": "0.1.0",
   "description": "Ratel command line interface.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "ratel": "./dist/index.js"
+    "ratel": "dist/index.js"
   },
   "files": [
     "dist"
   ],
   "dependencies": {
-    "@ratel/core": "0.1.0",
-    "@ratel/server": "0.1.0"
+    "@ratel-dev/core": "0.1.0",
+    "@ratel-dev/server": "0.1.0"
   },
   "engines": {
     "node": ">=20.11"

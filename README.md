@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/bcdii/Ratel/actions/workflows/ci.yml"><img src="https://github.com/bcdii/Ratel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://www.npmjs.com/package/@ratel/cli"><img src="https://img.shields.io/npm/v/@ratel/cli?label=%40ratel%2Fcli" alt="npm"></a>
+  <a href="https://www.npmjs.com/package/@ratel-dev/cli"><img src="https://img.shields.io/npm/v/@ratel-dev/cli?label=%40ratel%2Fcli" alt="npm"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
   <img src="https://img.shields.io/badge/runs-100%25%20local-2ea44f" alt="100% local">
 </p>
@@ -46,8 +46,8 @@ Every finding points at its evidence: the diff line, the import edge, or the sig
 Inside any git repository, with Node.js 20.11+ and git installed:
 
 ```bash
-npx @ratel/cli ui .        # live interface in your browser (http://localhost:4319)
-npx @ratel/cli analyze .   # the same analysis in the terminal
+npx @ratel-dev/cli ui .        # live interface in your browser (http://localhost:4319)
+npx @ratel-dev/cli analyze .   # the same analysis in the terminal
 ```
 
 Change a few files, or let your AI agent do it, and watch the analysis update as you save.
@@ -60,11 +60,11 @@ Ratel runs on **macOS, Windows and Linux**. Pick whichever fits how you work:
 
 | | macOS | Windows | Linux |
 |---|---|---|---|
-| **CLI + web interface** (npm) | `npm i -g @ratel/cli` | `npm i -g @ratel/cli` | `npm i -g @ratel/cli` |
+| **CLI + web interface** (npm) | `npm i -g @ratel-dev/cli` | `npm i -g @ratel-dev/cli` | `npm i -g @ratel-dev/cli` |
 | **Desktop app** ([releases](https://github.com/bcdii/Ratel/releases/latest)) | `.dmg` for Apple Silicon or Intel | `setup.exe` installer or portable `.exe` | `.AppImage` or `.deb` |
 | **From source** | `git clone` + `npm install` + `npm start` | same | same |
 
-With the npm package installed, run `ratel ui` inside a project, or `ratel --help` for every command. Without installing anything, `npx @ratel/cli <command>` works the same way.
+With the npm package installed, run `ratel ui` inside a project, or `ratel --help` for every command. Without installing anything, `npx @ratel-dev/cli <command>` works the same way.
 
 **Requirements:** [Node.js](https://nodejs.org) 20.11 or newer (not needed for the desktop app) and [git](https://git-scm.com/downloads) on the `PATH`. On Windows that means [Git for Windows](https://git-scm.com/download/win).
 
@@ -172,14 +172,14 @@ Risks
            › src/auth/session.ts  no intent term matched; no dependency link to in-scope files
 ```
 
-`--fail-on` makes it a quality gate in CI: `npx @ratel/cli analyze . --base origin/main --fail-on high`.
+`--fail-on` makes it a quality gate in CI: `npx @ratel-dev/cli analyze . --base origin/main --fail-on high`.
 
 ## Use it with AI agents (MCP)
 
 Ratel ships an MCP server, so coding agents can declare what they were asked to do and check the impact of their own changes before they say they are done.
 
 ```bash
-claude mcp add ratel -- npx -y @ratel/mcp
+claude mcp add ratel -- npx -y @ratel-dev/mcp
 ```
 
 The agent opens a session with your request, checks dependents before editing shared code, and runs `ratel_analyze` before finishing, fixing or justifying high and critical risks. You follow the same session live in the interface. Setup for Cursor, Claude Desktop and other clients is in [docs/MCP.md](docs/MCP.md).
@@ -214,11 +214,11 @@ The same interface in a native window, with the server running inside the app. D
 
 | Package | What it is |
 |---|---|
-| [`@ratel/cli`](packages/cli) | The `ratel` command |
-| [`@ratel/mcp`](packages/mcp) | MCP server for coding agents (`ratel-mcp`) |
-| [`@ratel/core`](packages/core) | The analysis engine, usable as a library |
-| [`@ratel/server`](packages/server) / [`@ratel/ui`](packages/ui) | Local HTTP API with live events, and the React interface |
-| [`@ratel/desktop`](packages/desktop) | Electron shell (beta) |
+| [`@ratel-dev/cli`](packages/cli) | The `ratel` command |
+| [`@ratel-dev/mcp`](packages/mcp) | MCP server for coding agents (`ratel-mcp`) |
+| [`@ratel-dev/core`](packages/core) | The analysis engine, usable as a library |
+| [`@ratel-dev/server`](packages/server) / [`@ratel-dev/ui`](packages/ui) | Local HTTP API with live events, and the React interface |
+| [`@ratel-dev/desktop`](packages/desktop) | Electron shell (beta) |
 
 ## Development
 
@@ -230,7 +230,7 @@ npm run build                        # tsc -b + vite build
 npm test                             # vitest, against real temporary git repositories
 ```
 
-To get a global `ratel` command from your clone: `npm link -w @ratel/cli`. Design notes (in Portuguese) are in [docs/SPEC.md](docs/SPEC.md).
+To get a global `ratel` command from your clone: `npm link -w @ratel-dev/cli`. Design notes (in Portuguese) are in [docs/SPEC.md](docs/SPEC.md).
 
 Issues and pull requests are welcome. Please run `npm test` before opening a PR.
 

@@ -1,5 +1,5 @@
 {
-  "name": "@ratel/desktop",
+  "name": "@ratel-dev/desktop",
   "version": "0.1.0",
   "private": true,
   "description": "Ratel desktop app: the local interface in a native window (Electron).",
@@ -10,9 +10,9 @@
     "start": "electron ."
   },
   "dependencies": {
-    "@ratel/core": "0.1.0",
-    "@ratel/server": "0.1.0",
-    "@ratel/ui": "0.1.0"
+    "@ratel-dev/core": "0.1.0",
+    "@ratel-dev/server": "0.1.0",
+    "@ratel-dev/ui": "0.1.0"
   },
   "devDependencies": {
     "electron": "45.7.0",

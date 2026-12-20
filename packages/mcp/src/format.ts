@@ -1,4 +1,4 @@
-import { severityRank, type AnalysisReport } from '@ratel/core';
+import { severityRank, type AnalysisReport } from '@ratel-dev/core';
 
 const MAX_RISKS = 15;
 const MAX_EVIDENCE = 4;

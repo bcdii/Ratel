@@ -8,7 +8,7 @@ import { app, BrowserWindow, dialog, Menu, nativeTheme, screen, shell, type Menu
 import { promises as fs, existsSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { startUiServer, type UiServer } from '@ratel/server';
+import { startUiServer, type UiServer } from '@ratel-dev/server';
 import { stringsFor, type Strings } from './strings.js';
 
 const APP_NAME = 'Ratel';

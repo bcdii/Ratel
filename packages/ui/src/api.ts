@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import type { AnalysisReport, Architecture, ChangedFile, ChangeSession, ProjectInfo, ReviewDecision } from '@ratel/core';
+import type { AnalysisReport, Architecture, ChangedFile, ChangeSession, ProjectInfo, ReviewDecision } from '@ratel-dev/core';
 import { t } from './i18n';
 
 export type {
@@ -20,7 +20,7 @@ export type {
   Severity,
   SessionEvent,
   ScopeAssessment,
-} from '@ratel/core';
+} from '@ratel-dev/core';
 
 export type ProjectSummary = Omit<ProjectInfo, 'files'>;
 

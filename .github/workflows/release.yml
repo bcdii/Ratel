@@ -1,7 +1,7 @@
 name: Release
 
 # Push a tag like v0.1.0 to build the desktop installers on macOS, Windows and Linux,
-# attach them to a GitHub release and publish the npm packages.
+# attach them to a GitHub release and publish the npm packages through npm trusted publishing.
 on:
   push:
     tags: ['v*']
@@ -88,8 +88,6 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    env:
-      NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -97,11 +95,12 @@ jobs:
           node-version: 22
           cache: npm
           registry-url: https://registry.npmjs.org
+      # Trusted publishing (OIDC): no token. Needs npm 11.5.1+, newer than the one bundled with Node 22.
+      - run: npm install -g npm@latest
       - run: npm ci
       - run: npm run build
-      - name: Publish @ratel/* (skipped when the NPM_TOKEN secret is not set)
-        if: env.NODE_AUTH_TOKEN != ''
+      - name: Publish @ratel-dev/* (trusted publishing, configured per package on npmjs.com)
         run: |
           for pkg in core ui server cli mcp; do
-            npm publish -w "@ratel/$pkg" --access public --provenance
+            npm publish -w "@ratel-dev/$pkg" --access public --provenance
           done

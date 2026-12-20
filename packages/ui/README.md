@@ -1,5 +1,5 @@
-# @ratel/ui
+# @ratel-dev/ui
 
-Ratel web interface (React + Vite). Served locally by @ratel/server.
+Ratel web interface (React + Vite). Served locally by @ratel-dev/server.
 
-Internal package of Ratel. Use [@ratel/cli](https://www.npmjs.com/package/@ratel/cli) or [@ratel/mcp](https://www.npmjs.com/package/@ratel/mcp). MIT licensed.
+Internal package of Ratel. Use [@ratel-dev/cli](https://www.npmjs.com/package/@ratel-dev/cli) or [@ratel-dev/mcp](https://www.npmjs.com/package/@ratel-dev/mcp). MIT licensed.

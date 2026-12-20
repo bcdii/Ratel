@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/bcdii/Ratel/actions/workflows/ci.yml"><img src="https://github.com/bcdii/Ratel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://www.npmjs.com/package/@ratel/cli"><img src="https://img.shields.io/npm/v/@ratel/cli?label=%40ratel%2Fcli" alt="npm"></a>
+  <a href="https://www.npmjs.com/package/@ratel-dev/cli"><img src="https://img.shields.io/npm/v/@ratel-dev/cli?label=%40ratel%2Fcli" alt="npm"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
   <img src="https://img.shields.io/badge/roda-100%25%20local-2ea44f" alt="100% local">
 </p>
@@ -48,8 +48,8 @@ Cada conclusão aponta a evidência: a linha do diff, a aresta de import ou a as
 Dentro de qualquer repositório git, com Node.js 20.11+ e git instalados:
 
 ```bash
-npx @ratel/cli ui .        # interface ao vivo no navegador (http://localhost:4319)
-npx @ratel/cli analyze .   # a mesma análise no terminal
+npx @ratel-dev/cli ui .        # interface ao vivo no navegador (http://localhost:4319)
+npx @ratel-dev/cli analyze .   # a mesma análise no terminal
 ```
 
 Altere alguns arquivos, ou deixe o seu agente de IA fazer isso, e veja a análise se atualizar a cada salvamento.
@@ -62,11 +62,11 @@ O Ratel roda no **macOS, Windows e Linux**. Escolha a forma que combina com voc�
 
 | | macOS | Windows | Linux |
 |---|---|---|---|
-| **CLI + interface web** (npm) | `npm i -g @ratel/cli` | `npm i -g @ratel/cli` | `npm i -g @ratel/cli` |
+| **CLI + interface web** (npm) | `npm i -g @ratel-dev/cli` | `npm i -g @ratel-dev/cli` | `npm i -g @ratel-dev/cli` |
 | **App desktop** ([releases](https://github.com/bcdii/Ratel/releases/latest)) | `.dmg` para Apple Silicon ou Intel | instalador `setup.exe` ou `.exe` portátil | `.AppImage` ou `.deb` |
 | **Pelo código-fonte** | `git clone` + `npm install` + `npm start` | igual | igual |
 
-Com o pacote npm instalado, rode `ratel ui` dentro de um projeto, ou `ratel --help` para ver todos os comandos. Sem instalar nada, `npx @ratel/cli <comando>` funciona do mesmo jeito.
+Com o pacote npm instalado, rode `ratel ui` dentro de um projeto, ou `ratel --help` para ver todos os comandos. Sem instalar nada, `npx @ratel-dev/cli <comando>` funciona do mesmo jeito.
 
 **Requisitos:** [Node.js](https://nodejs.org) 20.11 ou mais novo (dispensável no app desktop) e o [git](https://git-scm.com/downloads) no `PATH`. No Windows, isso significa o [Git for Windows](https://git-scm.com/download/win).
 
@@ -140,14 +140,14 @@ ratel scan [caminho]               # estrutura do projeto e grafo de dependênci
 ratel sessions / ratel report <id> # sessões anteriores e seus relatórios
 ```
 
-O `--fail-on` transforma o Ratel num portão de qualidade no CI: `npx @ratel/cli analyze . --base origin/main --fail-on high`. Veja um exemplo de saída no [README em inglês](README.md#the-cli).
+O `--fail-on` transforma o Ratel num portão de qualidade no CI: `npx @ratel-dev/cli analyze . --base origin/main --fail-on high`. Veja um exemplo de saída no [README em inglês](README.md#the-cli).
 
 ## Com agentes de IA (MCP)
 
 O Ratel inclui um servidor MCP: agentes de código informam o que foi pedido e consultam o impacto das próprias alterações antes de dizer que terminaram.
 
 ```bash
-claude mcp add ratel -- npx -y @ratel/mcp
+claude mcp add ratel -- npx -y @ratel-dev/mcp
 ```
 
 O agente abre uma sessão com o seu pedido, verifica os dependentes antes de mexer em código compartilhado e roda `ratel_analyze` antes de concluir, corrigindo ou justificando riscos altos e críticos. Você acompanha a mesma sessão ao vivo na interface. A configuração para Cursor, Claude Desktop e outros clientes está em [docs/MCP.pt-BR.md](docs/MCP.pt-BR.md).
@@ -188,7 +188,7 @@ npm run build                        # tsc -b + vite build
 npm test                             # vitest, com repositórios git temporários reais
 ```
 
-Para ter o comando `ratel` global a partir do clone: `npm link -w @ratel/cli`. As notas de design estão em [docs/SPEC.md](docs/SPEC.md).
+Para ter o comando `ratel` global a partir do clone: `npm link -w @ratel-dev/cli`. As notas de design estão em [docs/SPEC.md](docs/SPEC.md).
 
 Issues e pull requests são bem-vindos. Rode `npm test` antes de abrir um PR.
 

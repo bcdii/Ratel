@@ -21,7 +21,7 @@ import {
   type ChangedFile,
   type ChangeSession,
   type Monitor,
-} from '@ratel/core';
+} from '@ratel-dev/core';
 
 export interface UiServerOptions {
   /** Any path inside the project to open at start. Omit to start with no project (the UI asks for one). */
@@ -30,7 +30,7 @@ export interface UiServerOptions {
   restoreLast?: boolean;
   /** Default 4319. Use 0 for a random free port. */
   port?: number;
-  /** Folder with the built web UI. Defaults to @ratel/ui/dist. */
+  /** Folder with the built web UI. Defaults to @ratel-dev/ui/dist. */
   staticDir?: string;
   /** Where user-level data (recent projects) is kept. Default: ~/.ratel (or $RATEL_CONFIG_DIR). */
   configDir?: string;
@@ -90,7 +90,7 @@ const MIME: Record<string, string> = {
 function defaultStaticDir(): string | undefined {
   try {
     const require = createRequire(import.meta.url);
-    return path.join(path.dirname(require.resolve('@ratel/ui/package.json')), 'dist');
+    return path.join(path.dirname(require.resolve('@ratel-dev/ui/package.json')), 'dist');
   } catch {
     return undefined;
   }

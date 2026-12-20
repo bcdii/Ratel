@@ -22,14 +22,14 @@ O servidor também envia **instruções** ao cliente MCP descrevendo esse fluxo,
 
 ## Instalação
 
-O servidor é publicado como `@ratel/mcp` (binário `ratel-mcp`). A partir de um clone, ele fica em `packages/mcp/dist/index.js` depois de `npm install && npm run build`. Ele usa como projeto o diretório atual ou o caminho passado em `--root` (também aceita a variável `RATEL_ROOT`).
+O servidor é publicado como `@ratel-dev/mcp` (binário `ratel-mcp`). A partir de um clone, ele fica em `packages/mcp/dist/index.js` depois de `npm install && npm run build`. Ele usa como projeto o diretório atual ou o caminho passado em `--root` (também aceita a variável `RATEL_ROOT`).
 
 ### Claude Code
 
 Dentro do projeto que você quer monitorar:
 
 ```bash
-claude mcp add ratel -- npx -y @ratel/mcp
+claude mcp add ratel -- npx -y @ratel-dev/mcp
 ```
 
 O Claude Code inicia o servidor com o diretório do projeto como `cwd`, então `--root` não é necessário. Para compartilhar com o time via `.mcp.json`, use `--scope project`.
@@ -43,7 +43,7 @@ Adicione na configuração MCP do cliente (`claude_desktop_config.json`, `.curso
   "mcpServers": {
     "ratel": {
       "command": "npx",
-      "args": ["-y", "@ratel/mcp", "--root", "/caminho/do/seu/projeto"]
+      "args": ["-y", "@ratel-dev/mcp", "--root", "/caminho/do/seu/projeto"]
     }
   }
 }

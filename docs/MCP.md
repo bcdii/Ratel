@@ -22,14 +22,14 @@ The server also sends **instructions** to the MCP client describing this flow, s
 
 ## Installation
 
-The server is published as `@ratel/mcp` (binary `ratel-mcp`). It uses the current directory as the project, or the path given with `--root` (the `RATEL_ROOT` environment variable also works).
+The server is published as `@ratel-dev/mcp` (binary `ratel-mcp`). It uses the current directory as the project, or the path given with `--root` (the `RATEL_ROOT` environment variable also works).
 
 ### Claude Code
 
 Inside the project you want to monitor:
 
 ```bash
-claude mcp add ratel -- npx -y @ratel/mcp
+claude mcp add ratel -- npx -y @ratel-dev/mcp
 ```
 
 Claude Code starts the server with the project directory as `cwd`, so `--root` is not needed. To share it with your team through `.mcp.json`, add `--scope project`.
@@ -43,7 +43,7 @@ Add to the client's MCP configuration (`claude_desktop_config.json`, `.cursor/mc
   "mcpServers": {
     "ratel": {
       "command": "npx",
-      "args": ["-y", "@ratel/mcp", "--root", "/path/to/your/project"]
+      "args": ["-y", "@ratel-dev/mcp", "--root", "/path/to/your/project"]
     }
   }
 }

@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SessionStore } from '@ratel/core';
+import { SessionStore } from '@ratel-dev/core';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
@@ -93,7 +93,7 @@ describe('ratel MCP server', () => {
     await c.callTool({ name: 'ratel_record_event', arguments: { kind: 'note', message: 'hello', files: ['src/ui/cart.ts'] } });
     await c.callTool({ name: 'ratel_end_session', arguments: {} });
 
-    const { resolveProjectRoot } = await import('@ratel/core');
+    const { resolveProjectRoot } = await import('@ratel-dev/core');
     const sessions = await new SessionStore(await resolveProjectRoot(fx.root)).list();
     expect(sessions).toHaveLength(1);
     const s = sessions[0]!;

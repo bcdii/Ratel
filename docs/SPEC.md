@@ -21,11 +21,11 @@ Dependências de runtime do Core: apenas `typescript`. A CLI depende só do Core
 
 ```
 packages/
-  core/   @ratel/core   motor de análise (biblioteca, sem I/O de terminal)
-  cli/    @ratel/cli    interface de linha de comando (`ratel`)
-  mcp/    @ratel/mcp    servidor MCP para agentes (`ratel-mcp`, stdio)
-  server/ @ratel/server API HTTP local + eventos ao vivo (SSE) + arquivos da UI
-  ui/     @ratel/ui     interface React + Vite (`ratel ui`)
+  core/   @ratel-dev/core   motor de análise (biblioteca, sem I/O de terminal)
+  cli/    @ratel-dev/cli    interface de linha de comando (`ratel`)
+  mcp/    @ratel-dev/mcp    servidor MCP para agentes (`ratel-mcp`, stdio)
+  server/ @ratel-dev/server API HTTP local + eventos ao vivo (SSE) + arquivos da UI
+  ui/     @ratel-dev/ui     interface React + Vite (`ratel ui`)
   (futuro) desktop/  shell Electron em volta da mesma UI
 ```
 

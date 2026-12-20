@@ -1,11 +1,11 @@
 {
-  "name": "@ratel/mcp",
+  "name": "@ratel-dev/mcp",
   "version": "0.1.0",
   "description": "Ratel MCP server: lets coding agents declare task intent and query change impact.",
   "license": "MIT",
   "type": "module",
   "bin": {
-    "ratel-mcp": "./dist/index.js"
+    "ratel-mcp": "dist/index.js"
   },
   "main": "./dist/server.js",
   "types": "./dist/server.d.ts",
@@ -13,7 +13,7 @@
     "dist"
   ],
   "dependencies": {
-    "@ratel/core": "0.1.0",
+    "@ratel-dev/core": "0.1.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
   },
