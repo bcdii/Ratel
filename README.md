@@ -71,7 +71,7 @@ With the npm package installed, run `ratel ui` inside a project, or `ratel --hel
 <details>
 <summary>Platform notes</summary>
 
-- **macOS:** the desktop app is not notarized yet. The first time, right-click the app and choose **Open**.
+- **macOS:** the desktop app is not notarized yet, so the first time macOS says it cannot verify Ratel. Click **Done**, open **System Settings › Privacy & Security**, scroll down and click **Open Anyway** next to the message about Ratel.
 - **Windows:** the installer is not signed yet. If SmartScreen appears, choose **More info › Run anyway**. Files open in VS Code when the `code` command is available, otherwise in the default app (set `RATEL_EDITOR`, e.g. `cursor -g`, to choose another editor).
 - **Linux:** make the AppImage executable (`chmod +x Ratel-*.AppImage`) or install the `.deb` with `sudo apt install ./Ratel-*.deb`. The **Choose folder…** button uses `zenity` or `kdialog` when installed; otherwise use the folder browser or paste the path. Only source folders are watched, so `node_modules` never counts against the inotify limit.
 

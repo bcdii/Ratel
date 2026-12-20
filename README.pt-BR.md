@@ -73,7 +73,7 @@ Com o pacote npm instalado, rode `ratel ui` dentro de um projeto, ou `ratel --he
 <details>
 <summary>Observações por sistema</summary>
 
-- **macOS:** o app desktop ainda não é notarizado. Na primeira vez, clique com o botão direito no app e escolha **Abrir**.
+- **macOS:** o app desktop ainda não é notarizado, então na primeira vez o macOS avisa que não pode verificar o Ratel. Clique em **OK**, abra **Ajustes do Sistema › Privacidade e Segurança**, role até o fim e clique em **Abrir Mesmo Assim** ao lado do aviso sobre o Ratel.
 - **Windows:** o instalador ainda não é assinado. Se o SmartScreen aparecer, escolha **Mais informações › Executar assim mesmo**. Os arquivos abrem no VS Code quando o comando `code` existe; senão, no app padrão (defina `RATEL_EDITOR`, por exemplo `cursor -g`, para outro editor).
 - **Linux:** torne o AppImage executável (`chmod +x Ratel-*.AppImage`) ou instale o `.deb` com `sudo apt install ./Ratel-*.deb`. O botão **Choose folder…** usa o `zenity` ou o `kdialog`, se instalados; senão, use o navegador de pastas ou cole o caminho. Só as pastas de código são monitoradas, então o `node_modules` não consome o limite do inotify.
 
