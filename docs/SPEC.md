@@ -1,7 +1,6 @@
 # Ratel — Especificação Técnica (v0.1)
 
-> Análise de impacto de mudanças, local-first.
-> Este documento traduz a visão do produto em decisões técnicas para o MVP.
+Análise de impacto de mudanças, local-first. Este documento traduz a visão do produto em decisões técnicas para o MVP.
 
 ## 1. Decisões de stack
 

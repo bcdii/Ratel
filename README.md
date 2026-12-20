@@ -43,7 +43,7 @@ Every finding points at its evidence: the diff line, the import edge, or the sig
 
 ## Quick start
 
-Requires Node.js 20.11+ and git. Inside any git repository:
+Inside any git repository, with Node.js 20.11+ and git installed:
 
 ```bash
 npx @ratel/cli ui .        # live interface in your browser (http://localhost:4319)
@@ -51,6 +51,41 @@ npx @ratel/cli analyze .   # the same analysis in the terminal
 ```
 
 Change a few files, or let your AI agent do it, and watch the analysis update as you save.
+
+## Install
+
+Ratel runs on **macOS, Windows and Linux**. Pick whichever fits how you work:
+
+| | macOS | Windows | Linux |
+|---|---|---|---|
+| **CLI + web interface** (npm) | `npm i -g @ratel/cli` | `npm i -g @ratel/cli` | `npm i -g @ratel/cli` |
+| **Desktop app** ([releases](https://github.com/bcdii/Ratel/releases/latest)) | `.dmg` for Apple Silicon or Intel | `setup.exe` installer or portable `.exe` | `.AppImage` or `.deb` |
+| **From source** | `git clone` + `npm install` + `npm start` | same | same |
+
+With the npm package installed, run `ratel ui` inside a project, or `ratel --help` for every command. Without installing anything, `npx @ratel/cli <command>` works the same way.
+
+**Requirements:** [Node.js](https://nodejs.org) 20.11 or newer (not needed for the desktop app) and [git](https://git-scm.com/downloads) on the `PATH`. On Windows that means [Git for Windows](https://git-scm.com/download/win).
+
+<details>
+<summary>Platform notes</summary>
+
+- **macOS:** the desktop app is not notarized yet. The first time, right-click the app and choose **Open**.
+- **Windows:** the installer is not signed yet. If SmartScreen appears, choose **More info › Run anyway**. Files open in VS Code when the `code` command is available, otherwise in the default app (set `RATEL_EDITOR`, e.g. `cursor -g`, to choose another editor).
+- **Linux:** make the AppImage executable (`chmod +x Ratel-*.AppImage`) or install the `.deb` with `sudo apt install ./Ratel-*.deb`. The **Choose folder…** button uses `zenity` or `kdialog` when installed; otherwise use the folder browser or paste the path. Only source folders are watched, so `node_modules` never counts against the inotify limit.
+
+</details>
+
+### From source
+
+```bash
+git clone https://github.com/bcdii/Ratel.git
+cd Ratel
+npm install
+npm start                       # build and open the interface (pick a project in it)
+npm start -- /path/to/project   # ... or open a project straight away
+npm run desktop                 # the desktop app
+npm run desktop:dist            # build the installer for your OS into packages/desktop/release
+```
 
 ## How it works
 
@@ -161,8 +196,7 @@ The agent opens a session with your request, checks dependents before editing sh
 
 Dependency resolution understands relative imports, `tsconfig` `paths`, workspace packages, `.js → .ts` (NodeNext), CommonJS `require` and dynamic `import()`.
 
-> [!NOTE]
-> **Language support:** dependency and contract analysis covers **TypeScript and JavaScript**. Changes to any other file are still listed and checked for secrets, sensitive files and scope.
+**Language support:** dependency and contract analysis covers **TypeScript and JavaScript**. Changes to any other file are still listed and checked for secrets, sensitive files and scope.
 
 ## Privacy
 
@@ -172,15 +206,7 @@ Dependency resolution understands relative imports, `tsconfig` `paths`, workspac
 
 ## Desktop app (beta)
 
-The same interface in a native window, with the server running inside the app:
-
-```bash
-git clone https://github.com/bcdii/Ratel.git && cd Ratel && npm install
-npm run desktop                      # open the app
-npm run desktop:dist                 # build an installer into packages/desktop/release
-```
-
-The installer is not signed yet: on macOS, open it the first time with right-click › **Open**.
+The same interface in a native window, with the server running inside the app. Download it for your system from the [latest release](https://github.com/bcdii/Ratel/releases/latest), or build it from source with `npm run desktop:dist`. **File › Open Project…** opens another repository, and **File › Open in Browser** shows the same session in your browser.
 
 ## Packages
 

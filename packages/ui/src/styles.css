@@ -2436,8 +2436,10 @@ code,
 
 .prompt {
   margin: 0;
-  padding: 0 0 0 14px;
-  border-left: 2px solid var(--border-strong);
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-subtle);
   font-size: 15px;
   line-height: 23px;
   color: var(--text);
@@ -2892,17 +2894,6 @@ code,
   background: var(--accent-soft);
   color: var(--accent-text);
   font-weight: 550;
-}
-
-.sm-item.active::before {
-  content: '';
-  position: absolute;
-  left: -12px;
-  top: 8px;
-  bottom: 8px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--accent);
 }
 
 .sm-item span:nth-child(2) {
@@ -3396,7 +3387,7 @@ button.stat:hover {
 
 .mf-row.active {
   background: var(--bg-active);
-  box-shadow: inset 2px 0 0 var(--m-changed);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
 }
 
 .mf-status {
@@ -4193,8 +4184,8 @@ button.stat:hover {
 .ap-quote {
   margin: 0;
   padding: 8px 10px;
-  border-left: 2px solid var(--accent);
-  border-radius: 0 8px 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
   background: var(--bg-subtle);
   font-size: 13px;
   line-height: 19px;
@@ -7157,7 +7148,7 @@ button.stat:hover {
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 7px 10px 7px 12px;
+  padding: 7px 10px;
   border: 1px solid color-mix(in srgb, var(--fire) 28%, transparent);
   border-radius: var(--r-sm);
   background: color-mix(in srgb, var(--fire) 10%, var(--bg));
@@ -7167,17 +7158,6 @@ button.stat:hover {
   text-align: left;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
-}
-
-.arch-detail-col li button::before {
-  content: '';
-  position: absolute;
-  left: -1px;
-  top: 6px;
-  bottom: 6px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--fire);
 }
 
 .arch-detail-col li button .t3,

@@ -29,7 +29,7 @@
   <img src="docs/media/monitor.png" alt="Ratel acompanhando uma mudança feita por um agente de IA: mapa de dependências, resumo da análise e riscos" width="960">
 </p>
 
-> A interface e a CLI estão em inglês.
+A interface e a CLI estão em inglês.
 
 ## Por que o Ratel
 
@@ -45,7 +45,7 @@ Cada conclusão aponta a evidência: a linha do diff, a aresta de import ou a as
 
 ## Começo rápido
 
-Requer Node.js 20.11+ e git. Dentro de qualquer repositório git:
+Dentro de qualquer repositório git, com Node.js 20.11+ e git instalados:
 
 ```bash
 npx @ratel/cli ui .        # interface ao vivo no navegador (http://localhost:4319)
@@ -53,6 +53,41 @@ npx @ratel/cli analyze .   # a mesma análise no terminal
 ```
 
 Altere alguns arquivos, ou deixe o seu agente de IA fazer isso, e veja a análise se atualizar a cada salvamento.
+
+## Instalação
+
+O Ratel roda no **macOS, Windows e Linux**. Escolha a forma que combina com você:
+
+| | macOS | Windows | Linux |
+|---|---|---|---|
+| **CLI + interface web** (npm) | `npm i -g @ratel/cli` | `npm i -g @ratel/cli` | `npm i -g @ratel/cli` |
+| **App desktop** ([releases](https://github.com/bcdii/Ratel/releases/latest)) | `.dmg` para Apple Silicon ou Intel | instalador `setup.exe` ou `.exe` portátil | `.AppImage` ou `.deb` |
+| **Pelo código-fonte** | `git clone` + `npm install` + `npm start` | igual | igual |
+
+Com o pacote npm instalado, rode `ratel ui` dentro de um projeto, ou `ratel --help` para ver todos os comandos. Sem instalar nada, `npx @ratel/cli <comando>` funciona do mesmo jeito.
+
+**Requisitos:** [Node.js](https://nodejs.org) 20.11 ou mais novo (dispensável no app desktop) e o [git](https://git-scm.com/downloads) no `PATH`. No Windows, isso significa o [Git for Windows](https://git-scm.com/download/win).
+
+<details>
+<summary>Observações por sistema</summary>
+
+- **macOS:** o app desktop ainda não é notarizado. Na primeira vez, clique com o botão direito no app e escolha **Abrir**.
+- **Windows:** o instalador ainda não é assinado. Se o SmartScreen aparecer, escolha **Mais informações › Executar assim mesmo**. Os arquivos abrem no VS Code quando o comando `code` existe; senão, no app padrão (defina `RATEL_EDITOR`, por exemplo `cursor -g`, para outro editor).
+- **Linux:** torne o AppImage executável (`chmod +x Ratel-*.AppImage`) ou instale o `.deb` com `sudo apt install ./Ratel-*.deb`. O botão **Choose folder…** usa o `zenity` ou o `kdialog`, se instalados; senão, use o navegador de pastas ou cole o caminho. Só as pastas de código são monitoradas, então o `node_modules` não consome o limite do inotify.
+
+</details>
+
+### Pelo código-fonte
+
+```bash
+git clone https://github.com/bcdii/Ratel.git
+cd Ratel
+npm install
+npm start                          # compila e abre a interface (escolha o projeto nela)
+npm start -- /caminho/do/projeto   # ... ou já abre um projeto
+npm run desktop                    # o app desktop
+npm run desktop:dist               # gera o instalador do seu sistema em packages/desktop/release
+```
 
 ## Como funciona
 
@@ -129,8 +164,7 @@ O agente abre uma sessão com o seu pedido, verifica os dependentes antes de mex
 
 A resolução de dependências entende imports relativos, `paths` do tsconfig, pacotes do workspace, `.js → .ts` (NodeNext), `require` do CommonJS e `import()` dinâmico.
 
-> [!NOTE]
-> **Linguagens:** a análise de dependências e contratos cobre **TypeScript e JavaScript**. Alterações em qualquer outro arquivo continuam listadas e verificadas quanto a segredos, arquivos sensíveis e escopo.
+**Linguagens:** a análise de dependências e contratos cobre **TypeScript e JavaScript**. Alterações em qualquer outro arquivo continuam listadas e verificadas quanto a segredos, arquivos sensíveis e escopo.
 
 ## Privacidade
 
@@ -140,15 +174,7 @@ A resolução de dependências entende imports relativos, `paths` do tsconfig, p
 
 ## App desktop (beta)
 
-A mesma interface numa janela nativa, com o servidor rodando dentro do app:
-
-```bash
-git clone https://github.com/bcdii/Ratel.git && cd Ratel && npm install
-npm run desktop                      # abre o app
-npm run desktop:dist                 # gera o instalador em packages/desktop/release
-```
-
-O instalador ainda não é assinado: no macOS, abra pela primeira vez com clique direito › **Abrir**.
+A mesma interface numa janela nativa, com o servidor rodando dentro do app. Baixe a versão do seu sistema na [última release](https://github.com/bcdii/Ratel/releases/latest) ou gere pelo código-fonte com `npm run desktop:dist`. **File › Open Project…** abre outro repositório, e **File › Open in Browser** mostra a mesma sessão no navegador.
 
 ## Desenvolvimento
 
