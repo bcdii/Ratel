@@ -28,7 +28,7 @@ import {
 } from '@ratel-dev/core';
 import { startUiServer } from '@ratel-dev/server';
 
-const VERSION = '0.1.2';
+const VERSION = '0.1.3';
 const DEFAULT_UI_PORT = 4319;
 const color = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = painter(Boolean(color));

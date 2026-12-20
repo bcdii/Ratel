@@ -104,7 +104,7 @@ export function Sidebar({ project, view, sessions, selected, counts, onView, onS
           </div>
           <div className="sf-sub">{t('Your code never leaves this computer. No external servers.')}</div>
         </div>
-        <div className="sf-meta">{t('Open source')} · MIT · v0.1.2</div>
+        <div className="sf-meta">{t('Open source')} · MIT · v0.1.3</div>
       </div>
     </aside>
   );
