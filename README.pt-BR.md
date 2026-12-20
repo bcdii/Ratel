@@ -5,136 +5,164 @@
   </picture>
 </p>
 
-# Ratel
+<p align="center">
+  <strong>Veja o que uma mudança realmente afeta antes de aceitá-la.</strong><br>
+  Análise de impacto de mudanças, local-first, para TypeScript e JavaScript, feita para a era dos agentes de código com IA.
+</p>
 
-**Destemido com o que a IA muda.** Uma ferramenta open source e local-first que mostra o que mudou em um projeto, o que isso afeta e o que merece atenção.
+<p align="center">
+  <a href="https://github.com/bcdii/Ratel/actions/workflows/ci.yml"><img src="https://github.com/bcdii/Ratel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://www.npmjs.com/package/@ratel/cli"><img src="https://img.shields.io/npm/v/@ratel/cli?label=%40ratel%2Fcli" alt="npm"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT"></a>
+  <img src="https://img.shields.io/badge/roda-100%25%20local-2ea44f" alt="100% local">
+</p>
 
-> A IA pode escrever o código. O Ratel ajuda a entender o que mudou, o que foi afetado e o que merece atenção.
+<p align="center">
+  <a href="#começo-rápido">Começo rápido</a> ·
+  <a href="#um-tour">Tour</a> ·
+  <a href="#com-agentes-de-ia-mcp">Agentes de IA (MCP)</a> ·
+  <a href="#o-que-o-ratel-detecta">O que detecta</a> ·
+  <a href="README.md">English</a>
+</p>
 
-[Read in English](README.md)
+<p align="center">
+  <img src="docs/media/monitor.png" alt="Ratel acompanhando uma mudança feita por um agente de IA: mapa de dependências, resumo da análise e riscos" width="960">
+</p>
 
-> [!NOTE]
-> **Suporta projetos TypeScript e JavaScript** (ESM, CommonJS, `paths` do tsconfig, workspaces). Alterações em qualquer arquivo são listadas e verificadas quanto a segredos, arquivos sensíveis e escopo, mas a análise de dependências e contratos cobre só TS/JS por enquanto.
+> A interface e a CLI estão em inglês.
+
+## Por que o Ratel
+
+Agentes de IA alteram dez arquivos em um minuto. O diff mostra **o que** mudou, mas não **o que mais isso quebra**: o arquivo que importa uma função cuja assinatura acabou de mudar, o `.env` com uma chave real que entrou junto, a configuração de autenticação que não tinha nada a ver com a tarefa.
+
+O Ratel acompanha o seu working tree e, a cada arquivo salvo, responde três perguntas com evidências:
+
+1. **O que mudou?** Arquivos, linhas e contratos públicos (exports e suas assinaturas).
+2. **O que isso afeta?** Todo arquivo que importa um arquivo alterado, direta ou indiretamente.
+3. **O que merece atenção?** Contratos quebrados, segredos, arquivos sensíveis, configurações arriscadas e mudanças fora do escopo do pedido.
+
+Cada conclusão aponta a evidência: a linha do diff, a aresta de import ou a assinatura antes e depois. O Ratel não usa IA para julgar o seu código. É análise estática determinística sobre o git: a mesma mudança sempre dá a mesma resposta.
 
 ## Começo rápido
 
-Dentro de qualquer repositório git:
+Requer Node.js 20.11+ e git. Dentro de qualquer repositório git:
 
 ```bash
-npx @ratel/cli analyze .   # o que mudou, o que isso afeta e os riscos
-npx @ratel/cli ui .        # o mesmo, ao vivo, no navegador
+npx @ratel/cli ui .        # interface ao vivo no navegador (http://localhost:4319)
+npx @ratel/cli analyze .   # a mesma análise no terminal
 ```
 
-Com agentes (MCP): `claude mcp add ratel -- npx -y @ratel/mcp`. A interface e a CLI estão em inglês.
+Altere alguns arquivos, ou deixe o seu agente de IA fazer isso, e veja a análise se atualizar a cada salvamento.
 
-## O que está incluído
+## Como funciona
 
+1. **Inicie uma sessão** com o que foi pedido: "Adicionar cupons de desconto no checkout". Um agente pode fazer isso por você via [MCP](#com-agentes-de-ia-mcp).
+2. **O Ratel acompanha cada salvamento**, refazendo a análise em cerca de 100 ms num projeto típico. Ele cruza o diff do git, o grafo de imports do projeto inteiro, os contratos exportados antes e depois e as regras de proteção.
+3. **Você revisa e decide.** Aprovar registra a sua decisão para aquele conjunto exato de alterações. Nada é commitado, e qualquer nova edição pede outra revisão.
 
-- **Core Engine** (`@ratel/core`): scanner, integração Git, grafo de dependências TS/JS, análise de impacto, contratos (exports), regras de proteção, intenção × alterações, sessões, monitoramento e relatórios.
-- **CLI** (`@ratel/cli`).
-- **Servidor MCP** (`@ratel/mcp`): agentes informam a intenção da tarefa e consultam o impacto das próprias alterações. Veja [docs/MCP.md](docs/MCP.md).
-- **Interface web local** (`@ratel/ui` + `@ratel/server`): `ratel ui` abre no navegador as sessões, resumo, diff anotado, dependências, riscos e histórico, atualizando ao vivo.
-- **App desktop** (`@ratel/desktop`, Electron, **beta**): a mesma interface numa janela nativa, com o servidor rodando dentro do app.
+## Um tour
 
-## Uso
+### Monitor: a mudança inteira numa tela
+
+O que foi pedido ao lado do que foi implementado, o mapa de dependências da mudança, os riscos e o diff. Arquivos alterados fora do escopo do pedido são destacados ([imagem acima](#por-que-o-ratel)).
+
+### Mapa de impacto: por que cada arquivo é afetado
+
+<img src="docs/media/impact-map.png" alt="Mapa de impacto com o painel explicando por que cart.ts pode quebrar" width="960">
+
+Os arquivos alterados ficam no centro, o que eles usam à esquerda e tudo que depende deles à direita. Clique em um arquivo para ver **por que** ele está ligado à mudança, quais funções estão envolvidas, o que pode acontecer e onde ele é usado no código.
+
+### Alterações: contratos, não só linhas
+
+<img src="docs/media/diff.png" alt="Diff de price.ts com a assinatura de formatPrice antes e depois" width="960">
+
+Acima do diff, o Ratel mostra quando uma função exportada mudou de assinatura e se a mudança é compatível (só ganhou parâmetros opcionais) ou não.
+
+### Riscos: ordenados e com evidência
+
+<img src="docs/media/risks.png" alt="Lista de riscos ordenada por severidade" width="960">
+
+De crítico a informativo, cada um com a regra que o gerou e a evidência exata. Segredos sempre aparecem mascarados.
+
+### Arquitetura: onde a mudança chega
+
+<img src="docs/media/architecture.png" alt="Visão de arquitetura mostrando as camadas que a mudança alcança" width="960">
+
+O Ratel infere as camadas do projeto (interface, serviços, dados, configuração, testes…) pelo caminho dos arquivos e destaca as que a mudança atual alcança.
+
+## A CLI
 
 ```bash
-npm install
-npm start                          # compila e abre a interface vazia: você escolhe o projeto nela
-npm start -- /caminho/do/projeto   # ... ou já abre direto um projeto
+ratel ui [caminho]                 # interface web (porta 4319, ou a próxima livre)
+ratel analyze [caminho]            # analisa as alterações atuais contra o HEAD
+ratel analyze . --intent "Adicionar cupons de desconto no checkout"
+ratel analyze . --format md --out impact.md --fail-on high   # sai com código 2 se houver risco >= high
+ratel watch . --intent "Refatorar o carrinho"                # reanalisa a cada alteração até Ctrl+C
+ratel deps src/billing/price.ts    # quem depende de um arquivo
+ratel scan [caminho]               # estrutura do projeto e grafo de dependências
+ratel sessions / ratel report <id> # sessões anteriores e seus relatórios
 ```
 
-`npm start` abre `http://localhost:4319` (ou a próxima porta livre, se ela estiver ocupada). `Ctrl+C` encerra.
+O `--fail-on` transforma o Ratel num portão de qualidade no CI: `npx @ratel/cli analyze . --base origin/main --fail-on high`. Veja um exemplo de saída no [README em inglês](README.md#the-cli).
 
-Sem um caminho, o Ratel reabre o último projeto usado (se ele ainda existir). Para começar sem nenhum, use `ratel ui --empty`. Para trocar de projeto depois, clique no nome do projeto no topo da barra lateral. A janela **Abrir projeto** oferece:
+## Com agentes de IA (MCP)
 
-- **Escolher pasta…**: o seletor de pastas do macOS;
-- um navegador de pastas, que mostra primeiro os repositórios git;
-- um campo para colar o caminho;
-- os projetos recentes, guardados em `~/.ratel/recent.json` (ou em `$RATEL_CONFIG_DIR`).
-
-A pasta precisa ser um repositório git. Uma subpasta também funciona: o Ratel sobe até a raiz do repositório.
-
-### No navegador ou no desktop (beta)
-
-São a mesma interface e o mesmo servidor local; muda só onde ela aparece.
-
-```bash
-npm start                              # navegador: http://localhost:4319
-npm run desktop                        # janela nativa (Electron)
-npm run desktop -- /caminho/do/projeto # ... já abrindo um projeto
-npm run desktop:dist                   # gera o instalador em packages/desktop/release (.dmg/.zip no macOS)
-```
-
-No app desktop:
-
-- o servidor sobe dentro do próprio app, em `127.0.0.1` numa porta aleatória, e a janela só exibe esse endereço; links externos abrem no navegador do sistema;
-- **Arquivo › Abrir projeto…** (`⌘O`) usa o seletor de pastas nativo; **Arquivo › Abrir no navegador** (`⇧⌘B`) abre a mesma sessão no navegador;
-- tamanho e posição da janela ficam em `~/.ratel/desktop-window.json`; os projetos recentes são os mesmos do modo navegador;
-- abrir o app de novo só traz a janela existente para frente.
-
-O instalador gerado não é assinado: em outro Mac, abra pela primeira vez com clique direito › **Abrir**. Para gerar para Windows ou Linux, rode `npm run desktop:dist` nesse sistema. O empacotamento é feito numa pasta temporária do sistema (discos externos em exFAT não guardam os links simbólicos de um `.app`), e só os instaladores voltam para `packages/desktop/release`.
-
-```bash
-# interface visual (abre o navegador em http://localhost:4319)
-ratel ui /caminho/do/projeto
-
-# estrutura do projeto e grafo de dependências
-node packages/cli/dist/index.js scan /caminho/do/projeto
-
-# analisa as alterações atuais contra HEAD
-node packages/cli/dist/index.js analyze /caminho/do/projeto --intent "Exigir senha forte no cadastro"
-
-# relatório em Markdown; falha (exit 2) se houver risco >= high
-node packages/cli/dist/index.js analyze . --format md --out impact.md --fail-on high
-
-# sessão monitorada: reanalisa a cada alteração até Ctrl+C
-node packages/cli/dist/index.js watch . --intent "Refatorar o carrinho"
-
-# quem depende de um arquivo
-node packages/cli/dist/index.js deps src/billing/price.ts
-```
-
-Para ter o comando `ratel` global durante o desenvolvimento: `npm link -w @ratel/cli` (ou um link simbólico de `packages/cli/dist/index.js` para uma pasta do seu PATH, como `~/.local/bin/ratel`).
-
-A interface escuta só em `127.0.0.1`, recusa requisições com outro `Host` (proteção contra DNS rebinding) e só aceita escrita com `application/json`.
-
-### Com agentes (MCP)
+O Ratel inclui um servidor MCP: agentes de código informam o que foi pedido e consultam o impacto das próprias alterações antes de dizer que terminaram.
 
 ```bash
 claude mcp add ratel -- npx -y @ratel/mcp
 ```
 
-Detalhes e outros clientes em [docs/MCP.pt-BR.md](docs/MCP.pt-BR.md).
+O agente abre uma sessão com o seu pedido, verifica os dependentes antes de mexer em código compartilhado e roda `ratel_analyze` antes de concluir, corrigindo ou justificando riscos altos e críticos. Você acompanha a mesma sessão ao vivo na interface. A configuração para Cursor, Claude Desktop e outros clientes está em [docs/MCP.pt-BR.md](docs/MCP.pt-BR.md).
 
-## O que é detectado
+## O que o Ratel detecta
 
-| Pilar | Exemplos |
+| Área | O que encontra |
 |---|---|
-| Dependency Intelligence | imports relativos, `paths` do tsconfig, pacotes do workspace, `.js → .ts` (NodeNext), CommonJS e `import()` |
-| Change Impact Analysis | arquivos afetados direta e transitivamente, com a cadeia de imports que leva a cada um |
-| Change Protection | export removido ou assinatura alterada (separando mudanças compatíveis), import apontando para arquivo apagado ou renomeado, import novo que não resolve, `.env`/chaves, segredos no diff, scripts de instalação, dependências, configs de build/CI, arquivos com muitos dependentes, mudanças fora do escopo da intenção |
+| **Contratos** | Exports removidos; assinaturas alteradas de funções, classes e constantes, separando mudanças compatíveis (novos parâmetros opcionais) das que quebram; severidade maior quando outros arquivos importam o módulo |
+| **Impacto** | Arquivos afetados direta e transitivamente, com a cadeia de imports até cada um; imports apontando para arquivo apagado ou renomeado; imports novos que não resolvem |
+| **Segredos** | Tokens da AWS, GitHub, Slack, Stripe, Google e npm, chaves privadas, API keys `sk-`, credenciais fixas no código e credenciais `CHAVE=valor` em `.env`, YAML e outros arquivos de configuração |
+| **Arquivos sensíveis** | `.env*`, chaves e certificados, `.npmrc`, arquivos de credenciais e segredos |
+| **Dependências e configuração** | Dependências novas ou alteradas, scripts de instalação (`postinstall`…), configurações de build, lint, CI e Docker |
+| **Escopo** | Mudanças sem ligação com o pedido, pelos termos e pelo grafo de imports (uma heurística, e identificada como tal) |
+| **Higiene** | Código alterado sem mudança nos testes, `eval`, `@ts-ignore`, regras de lint desativadas, testes com `.only`/`.skip`, processos filhos |
 
-Toda conclusão vem com **evidência**: trecho do diff com número da linha, aresta de dependência ou assinatura antes/depois.
+A resolução de dependências entende imports relativos, `paths` do tsconfig, pacotes do workspace, `.js → .ts` (NodeNext), `require` do CommonJS e `import()` dinâmico.
+
+> [!NOTE]
+> **Linguagens:** a análise de dependências e contratos cobre **TypeScript e JavaScript**. Alterações em qualquer outro arquivo continuam listadas e verificadas quanto a segredos, arquivos sensíveis e escopo.
+
+## Privacidade
+
+- Tudo roda na sua máquina. Nenhum código, metadado ou telemetria é enviado para lugar nenhum.
+- A interface escuta só em `127.0.0.1`, recusa requisições com outro `Host` (proteção contra DNS rebinding) e só aceita escrita em `application/json`.
+- Sessões e decisões ficam em `<projeto>/.ratel/`, que recebe um `.gitignore` próprio. O `.gitignore` do seu repositório nunca é alterado.
+
+## App desktop (beta)
+
+A mesma interface numa janela nativa, com o servidor rodando dentro do app:
+
+```bash
+git clone https://github.com/bcdii/Ratel.git && cd Ratel && npm install
+npm run desktop                      # abre o app
+npm run desktop:dist                 # gera o instalador em packages/desktop/release
+```
+
+O instalador ainda não é assinado: no macOS, abra pela primeira vez com clique direito › **Abrir**.
 
 ## Desenvolvimento
 
 ```bash
-npm run dev                          # modo desenvolvimento (abre o navegador)
+npm install
+npm run dev                          # modo desenvolvimento: tsc + API + Vite com hot reload
 npm run dev -- /caminho/do/projeto   # ... analisando outro projeto
-npm run build                        # tsc -b + vite build da interface
-npm test                             # vitest (usa repositórios git temporários reais)
+npm run build                        # tsc -b + vite build
+npm test                             # vitest, com repositórios git temporários reais
 ```
 
-`npm run dev` sobe três processos com saída identificada:
+Para ter o comando `ratel` global a partir do clone: `npm link -w @ratel/cli`. As notas de design estão em [docs/SPEC.md](docs/SPEC.md).
 
-- `[tsc]` recompila core/server/cli/mcp a cada alteração (só mostra erros);
-- `[api]` a API do Ratel, reiniciada automaticamente quando o código compilado muda;
-- `[ui]` o Vite, com hot reload da interface e proxy de `/api` para a API.
-
-O `tsc` observa pastas em vez de arquivos individuais (`--watchFile useFsEventsOnParentDirectory`): em volumes exFAT, como SSDs externos, a observação por arquivo perde edições.
-
-Os dados de sessão ficam em `<projeto>/.ratel/`, que recebe um `.gitignore` próprio. O `.gitignore` do seu repositório nunca é alterado.
+Issues e pull requests são bem-vindos. Rode `npm test` antes de abrir um PR.
 
 ## Licença
 
