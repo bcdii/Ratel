@@ -1,4 +1,3 @@
-import { watch, type FSWatcher } from 'node:fs';
 import { ImportCache } from './dependency.js';
 import { analyze } from './engine.js';
 import { getChanges, headSha } from './git.js';
@@ -6,7 +5,7 @@ import type { ProtectionRule } from './protection.js';
 import { isIgnoredPath, resolveProjectRoot } from './scanner.js';
 import { pushEvent, SessionStore } from './session.js';
 import type { AnalysisReport, ChangeIntent, ChangeSession } from './types.js';
-import { toPosix } from './util.js';
+import { watchTree } from './watch.js';
 
 export interface MonitorOptions {
   root: string;
@@ -113,15 +112,15 @@ export async function startMonitor(options: MonitorOptions): Promise<Monitor> {
     void run();
   };
 
-  const watcher: FSWatcher = watch(root, { recursive: true }, (_event, filename) => {
-    if (!filename || stopped) return;
-    const rel = toPosix(filename.toString());
-    if (isIgnoredPath(rel)) return;
-    pending.add(rel);
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(flush, debounceMs);
+  const watcher = watchTree(root, {
+    onChange(rel) {
+      if (stopped) return;
+      pending.add(rel);
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(flush, debounceMs);
+    },
+    onError: (e) => options.onError?.(e),
   });
-  watcher.on('error', (e) => options.onError?.(e));
 
   return {
     session,

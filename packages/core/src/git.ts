@@ -32,7 +32,14 @@ export async function isGitRepo(cwd: string): Promise<boolean> {
 }
 
 export async function gitTopLevel(cwd: string): Promise<string | undefined> {
-  return (await tryGit(cwd, ['rev-parse', '--show-toplevel']))?.trim() || undefined;
+  const top = (await tryGit(cwd, ['rev-parse', '--show-toplevel']))?.trim();
+  if (!top) return undefined;
+  // git prints "C:/Users/..." on Windows: give back a native, canonical path like the rest of Node uses.
+  try {
+    return await fs.realpath(path.resolve(top));
+  } catch {
+    return path.resolve(top);
+  }
 }
 
 export async function headSha(cwd: string): Promise<string | undefined> {

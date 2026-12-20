@@ -15,7 +15,7 @@ export interface Fixture {
 export function createRepo(files: Record<string, string> = {}, { commit = true } = {}): Fixture {
   const root = mkdtempSync(path.join(tmpdir(), 'ratel-test-'));
   const git = (...args: string[]) =>
-    execFileSync('git', ['-c', 'user.name=ratel', '-c', 'user.email=ratel@example.invalid', '-c', 'commit.gpgsign=false', ...args], {
+    execFileSync('git', ['-c', 'user.name=ratel', '-c', 'user.email=ratel@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.autocrlf=false', ...args], {
       cwd: root,
       encoding: 'utf8',
     });

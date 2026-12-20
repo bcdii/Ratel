@@ -31,7 +31,7 @@ describe('scanProject', () => {
   it('detects structure and technologies', async () => {
     fx = createRepo({ ...BASE_FILES, 'yarn.lock': '' });
     const info = await scanProject(path.join(fx.root, 'src'));
-    expect(info.root).toBe(realpathSync(fx.root));
+    expect(info.root).toBe(realpathSync.native(fx.root));
     expect(info.name).toBe('demo');
     expect(info.isGitRepo).toBe(true);
     expect(info.branch).toBe('main');

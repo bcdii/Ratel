@@ -1,7 +1,7 @@
 import { ArrowUp, ChevronRight, Folder, FolderGit2, FolderOpen, House, LoaderCircle, TriangleExclamationPoint, X } from '../icons';
 import { useEffect, useRef, useState } from 'react';
 import { api, type DirectoryListing, type RecentProject } from '../api';
-import { relativeTime } from '../format';
+import { examplePath, relativeTime, segments } from '../format';
 
 interface Props {
   currentRoot: string | undefined;
@@ -9,11 +9,6 @@ interface Props {
   onOpened(root: string): void;
   /** Render inline (welcome screen) instead of as a modal dialog. */
   embedded?: boolean;
-}
-
-function segments(p: string): { label: string; path: string }[] {
-  const parts = p.split('/').filter(Boolean);
-  return [{ label: '/', path: '/' }, ...parts.map((label, i) => ({ label, path: `/${parts.slice(0, i + 1).join('/')}` }))];
 }
 
 export function OpenProject({ currentRoot, onClose, onOpened, embedded = false }: Props) {
@@ -106,7 +101,7 @@ export function OpenProject({ currentRoot, onClose, onOpened, embedded = false }
           >
             <input
               className="input mono"
-              placeholder="/Users/you/projects/my-app"
+              placeholder={examplePath(listing?.home)}
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               spellCheck={false}

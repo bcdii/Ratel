@@ -56,6 +56,9 @@ describe('UI server', () => {
     const untracked = await (await fetch(`${ui.url}/api/patch?file=src/new.ts&status=added&untracked=1`)).text();
     expect(untracked).toContain('+export const n = 1;');
     expect((await fetch(`${ui.url}/api/patch?file=../../etc/passwd`)).status).toBe(400);
+    for (const bad of ['..%5C..%5Cetc%5Cpasswd', 'C:%5CWindows%5Cwin.ini', '%2Fetc%2Fpasswd']) {
+      expect((await fetch(`${ui.url}/api/patch?file=${bad}`)).status).toBe(400);
+    }
 
     const created = await fetch(`${ui.url}/api/sessions`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ intent: 'mudar a' }) });
     expect(created.status).toBe(201);
@@ -131,8 +134,8 @@ describe('UI server', () => {
 
     const opened = await post(`${ui.url}/api/project/open`, { path: path.join(other.root, 'src') });
     expect(opened.status).toBe(200);
-    expect(((await opened.json()) as { root: string }).root).toBe(realpathSync(other.root));
-    expect(ui.root).toBe(realpathSync(other.root));
+    expect(((await opened.json()) as { root: string }).root).toBe(realpathSync.native(other.root));
+    expect(ui.root).toBe(realpathSync.native(other.root));
 
     const project = (await (await fetch(`${ui.url}/api/project`)).json()) as { name: string };
     expect(project.name).toBe('other-app');
@@ -154,7 +157,7 @@ describe('UI server', () => {
       expect(((await notGit.json()) as { error: string }).error).toContain('git init');
       expect((await post(`${ui.url}/api/project/open`, { path: path.join(plain, 'missing') })).status).toBe(404);
       expect((await post(`${ui.url}/api/project/open`, { path: 'relative/dir' })).status).toBe(400);
-      expect(ui.root).toBe(realpathSync(fx.root)); // unchanged
+      expect(ui.root).toBe(realpathSync.native(fx.root)); // unchanged
     } finally {
       rmSync(plain, { recursive: true, force: true });
     }
@@ -194,7 +197,7 @@ describe('UI server', () => {
     expect(await (await fetch(`${ui.url}/api/projects/recent`)).json()).toEqual([]);
 
     expect((await post(`${ui.url}/api/project/open`, { path: fx.root })).status).toBe(200);
-    expect(ui.root).toBe(realpathSync(fx.root));
+    expect(ui.root).toBe(realpathSync.native(fx.root));
     expect(((await (await fetch(`${ui.url}/api/live`)).json()) as { summary: unknown }).summary).toBeDefined();
   });
 
@@ -209,7 +212,7 @@ describe('UI server', () => {
       ]),
     );
     ui = await startUiServer({ port: 0, staticDir: '/nonexistent', configDir: cfg(), restoreLast: true });
-    expect(ui.root).toBe(realpathSync(fx.root));
+    expect(ui.root).toBe(realpathSync.native(fx.root));
     await ui.close();
 
     // without restoreLast it still starts empty

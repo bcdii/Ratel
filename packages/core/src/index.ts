@@ -13,6 +13,7 @@ export * from './protection.js';
 export * from './engine.js';
 export * from './session.js';
 export * from './monitor.js';
+export * from './watch.js';
 export * from './reporting.js';
 export { LAYER_ORDER, layerOf, type Layer } from './layers.js';
 export * from './architecture.js';

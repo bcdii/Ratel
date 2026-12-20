@@ -11,13 +11,12 @@ import {
   getPatch,
   ImportCache,
   isGitRepo,
-  isIgnoredPath,
   resolveProjectRoot,
   scanProject,
   SessionStore,
   startMonitor,
   toMarkdown,
-  toPosix,
+  watchTree,
   type AnalysisReport,
   type ChangedFile,
   type ChangeSession,
@@ -35,7 +34,7 @@ export interface UiServerOptions {
   staticDir?: string;
   /** Where user-level data (recent projects) is kept. Default: ~/.ratel (or $RATEL_CONFIG_DIR). */
   configDir?: string;
-  /** Folder chooser used by "Escolher pasta…". Defaults to the OS dialog via osascript (macOS only). The desktop app passes its own. */
+  /** Folder chooser used by "Choose folder…". Defaults to the operating system's dialog; the desktop app passes its own. */
   pickFolder?: () => Promise<string | null>;
 }
 
@@ -130,10 +129,21 @@ async function readJsonBody(req: http.IncomingMessage): Promise<Record<string, u
   }
 }
 
+/** True when `target` is `base` itself or inside it (on Windows, a path on another drive is outside). */
+function isInside(base: string, target: string): boolean {
+  const rel = path.relative(base, target);
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
+
+/**
+ * A project-relative path as git writes it (forward slashes). Backslashes and drive letters are refused:
+ * on Windows they would let "..\\" or "C:" escape the checks below.
+ */
 function safeRelative(p: string | null): string {
   if (!p) throw new HttpError(400, 'Missing file');
+  if (p.includes('\\') || p.includes('\0') || /^[a-zA-Z]:/.test(p)) throw new HttpError(400, 'Invalid path');
   const norm = path.posix.normalize(p);
-  if (norm.startsWith('..') || path.posix.isAbsolute(norm) || norm.includes('\0')) throw new HttpError(400, 'Invalid path');
+  if (norm === '..' || norm.startsWith('../') || path.posix.isAbsolute(norm)) throw new HttpError(400, 'Invalid path');
   return norm;
 }
 
@@ -141,35 +151,79 @@ function safeRelative(p: string | null): string {
 function absolutePath(input: unknown): string {
   if (typeof input !== 'string' || !input.trim() || input.includes('\0')) throw new HttpError(400, 'Provide a folder path.');
   let p = input.trim();
-  if (p === '~' || p.startsWith('~/')) p = path.join(os.homedir(), p.slice(1));
-  if (!path.isAbsolute(p)) throw new HttpError(400, 'Use an absolute path, for example /Users/you/projects/app.');
+  if (p === '~' || p.startsWith('~/') || p.startsWith('~\\')) p = path.join(os.homedir(), p.slice(1));
+  if (!path.isAbsolute(p)) {
+    const example = process.platform === 'win32' ? 'C:\\Users\\you\\projects\\app' : '/home/you/projects/app';
+    throw new HttpError(400, `Use an absolute path, for example ${example}.`);
+  }
   return path.resolve(p);
 }
 
-/** Opens the native folder chooser. Resolves to the chosen path, or null if the user cancelled. */
-function pickFolderNative(): Promise<string | null> {
-  if (process.platform !== 'darwin') {
-    return Promise.reject(new HttpError(501, 'The native folder picker is only available on macOS. Use the folder browser.'));
-  }
+/** Runs a dialog command; resolves to its trimmed output, or null when the user cancelled. */
+function runDialog(cmd: string, args: string[], isCancel: (code: number | null, stderr: string) => boolean): Promise<string | null> {
   return new Promise((resolve, reject) => {
-    execFile(
-      'osascript',
-      ['-e', 'activate', '-e', 'POSIX path of (choose folder with prompt "Select the project folder for Ratel to follow")'],
-      { timeout: 10 * 60 * 1000 },
-      (error, stdout, stderr) => {
-        if (error) {
-          if (/-128|User canceled|cancelad/i.test(`${stderr}${error.message}`)) return resolve(null);
-          return reject(new HttpError(500, `Could not open the folder picker: ${stderr || error.message}`));
-        }
-        const chosen = stdout.trim().replace(/\/$/, '');
-        resolve(chosen || null);
-      },
-    );
+    execFile(cmd, args, { timeout: 10 * 60 * 1000, windowsHide: true }, (error, stdout, stderr) => {
+      if (error) {
+        const code = typeof error.code === 'number' ? error.code : null;
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') return reject(Object.assign(new Error('not found'), { missing: true }));
+        if (isCancel(code, `${stderr}${error.message}`)) return resolve(null);
+        return reject(new HttpError(500, `Could not open the folder picker: ${stderr || error.message}`));
+      }
+      resolve(stdout.trim() || null);
+    });
   });
 }
 
+const PICKER_PROMPT = 'Select the project folder for Ratel to follow';
+
+/**
+ * Opens the operating system's folder chooser. Resolves to the chosen path, or null if the user cancelled.
+ * macOS: osascript. Windows: PowerShell with the Windows Forms dialog. Linux: zenity, then kdialog.
+ */
+async function pickFolderNative(): Promise<string | null> {
+  if (process.platform === 'darwin') {
+    const chosen = await runDialog(
+      'osascript',
+      ['-e', 'activate', '-e', `POSIX path of (choose folder with prompt "${PICKER_PROMPT}")`],
+      (_code, out) => /-128|User canceled|cancelad/i.test(out),
+    );
+    return chosen ? chosen.replace(/\/$/, '') || '/' : null;
+  }
+  if (process.platform === 'win32') {
+    const script = [
+      'Add-Type -AssemblyName System.Windows.Forms',
+      '$d = New-Object System.Windows.Forms.FolderBrowserDialog',
+      `$d.Description = '${PICKER_PROMPT}'`,
+      '$d.ShowNewFolderButton = $false',
+      '$owner = New-Object System.Windows.Forms.Form -Property @{ TopMost = $true }',
+      'if ($d.ShowDialog($owner) -eq [System.Windows.Forms.DialogResult]::OK) { [Console]::Out.Write($d.SelectedPath) }',
+    ].join('; ');
+    return runDialog('powershell.exe', ['-NoProfile', '-NonInteractive', '-STA', '-Command', script], () => false);
+  }
+  try {
+    // zenity exits with 1 on cancel; kdialog too.
+    return await runDialog('zenity', ['--file-selection', '--directory', `--title=${PICKER_PROMPT}`], (code) => code === 1);
+  } catch (e) {
+    if (!(e as { missing?: boolean }).missing) throw e;
+  }
+  try {
+    return await runDialog('kdialog', ['--getexistingdirectory', os.homedir(), '--title', PICKER_PROMPT], (code) => code === 1);
+  } catch (e) {
+    if (!(e as { missing?: boolean }).missing) throw e;
+  }
+  throw new HttpError(501, 'No folder picker found (install zenity or kdialog). Use the folder browser or paste the path instead.');
+}
+
+/** Quotes an argument for cmd.exe. Paths cannot contain double quotes on Windows. */
+const winQuote = (arg: string) => (/[\s&()^|<>"]/.test(arg) ? `"${arg.replace(/"/g, '')}"` : arg);
+
 function run(cmd: string, args: string[]): Promise<void> {
-  return new Promise((resolve, reject) => execFile(cmd, args, { timeout: 15_000 }, (error) => (error ? reject(error) : resolve())));
+  // Editor launchers on Windows are .cmd scripts (code.cmd, cursor.cmd), which Node only starts through a shell.
+  const viaShell = process.platform === 'win32' && cmd !== 'cmd';
+  const [file, list] = viaShell ? [[cmd, ...args].map(winQuote).join(' '), []] : [cmd, args];
+  return new Promise((resolve, reject) =>
+    execFile(file, list, { timeout: 15_000, windowsHide: true, shell: viaShell }, (error) => (error ? reject(error) : resolve())),
+  );
 }
 
 /**
@@ -218,13 +272,13 @@ async function openProjectContext(root: string, broadcast: (event: string, data?
   });
 
   let worktreeTimer: NodeJS.Timeout | undefined;
-  const worktreeWatcher: FSWatcher = watch(root, { recursive: true }, (_e, filename) => {
-    if (!filename || isIgnoredPath(toPosix(filename.toString()))) return;
-    clearTimeout(worktreeTimer);
-    worktreeTimer = setTimeout(() => broadcast('worktree'), 400);
+  const worktreeWatcher = watchTree(root, {
+    onChange() {
+      clearTimeout(worktreeTimer);
+      worktreeTimer = setTimeout(() => broadcast('worktree'), 400);
+    },
   });
   sessionWatcher.on('error', () => undefined);
-  worktreeWatcher.on('error', () => undefined);
 
   return {
     root,
@@ -442,7 +496,7 @@ export async function startUiServer(options: UiServerOptions): Promise<UiServer>
       const real = await fs.realpath(abs).catch(() => {
         throw new HttpError(404, 'File not found.');
       });
-      if (path.relative(await fs.realpath(root), real).startsWith('..')) throw new HttpError(400, 'Invalid path');
+      if (!isInside(await fs.realpath(root), real)) throw new HttpError(400, 'Invalid path');
       const line = typeof body.line === 'number' && Number.isInteger(body.line) && body.line > 0 ? body.line : undefined;
       try {
         return sendJson(res, 200, { opened: await openInEditor(real, line) });
@@ -542,9 +596,14 @@ export async function startUiServer(options: UiServerOptions): Promise<UiServer>
       res.end('Ratel UI is not built. Run "npm run build" in the Ratel repository.');
       return;
     }
-    const rel = path.posix.normalize(decodeURIComponent(pathname)).replace(/^\/+/, '');
+    let rel = '';
+    try {
+      rel = path.posix.normalize(decodeURIComponent(pathname)).replace(/^\/+/, '');
+    } catch {
+      // malformed escape: serve the app shell
+    }
     let file = path.join(staticDir, rel);
-    if (!file.startsWith(staticDir) || rel === '' || !existsSync(file) || (await fs.stat(file)).isDirectory()) {
+    if (rel === '' || rel.includes('\\') || !isInside(staticDir, file) || !existsSync(file) || (await fs.stat(file)).isDirectory()) {
       file = path.join(staticDir, 'index.html'); // SPA fallback
     }
     const body = await fs.readFile(file);
