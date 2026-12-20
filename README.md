@@ -161,7 +161,7 @@ Risks
            › .env.local  status: added (untracked)
 
   HIGH     Possible secret added in .env.local
-           › .env.local:1  Stripe key: STRIPE_SECRET_KEY=sk_l…Wq
+           › .env.local:1  Stripe key: STRIPE_SECRET_KEY=sk_t…Wq
 
   HIGH     Signature changed: formatPrice
            › src/billing/price.ts  before: (cents: number, currency: string): string
