@@ -1,0 +1,44 @@
+{
+  "name": "@ratel/mcp",
+  "version": "0.1.0",
+  "description": "Ratel MCP server: lets coding agents declare task intent and query change impact.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "ratel-mcp": "./dist/index.js"
+  },
+  "main": "./dist/server.js",
+  "types": "./dist/server.d.ts",
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@ratel/core": "0.1.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "keywords": [
+    "ratel",
+    "change-impact",
+    "code-review",
+    "ai-agents",
+    "mcp",
+    "dependency-graph",
+    "git"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bcdii/Ratel.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://github.com/bcdii/Ratel#readme",
+  "bugs": {
+    "url": "https://github.com/bcdii/Ratel/issues"
+  }
+}

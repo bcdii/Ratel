@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7f5fff"/><stop offset="1" stop-color="#4f2fd9"/></linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.25" r="0.65"><stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.04"/></linearGradient>
+  </defs>
+  <g transform="translate(100 100) scale(25.75)"><defs><clipPath id="ratel-app-tile"><rect width="32" height="32" rx="7.2"/></clipPath><clipPath id="ratel-app-mantle"><path d="M-4-4H36V14.2C32 14.3 28 14.3 24.8 14.6 21 14.9 16 15.2 10 16.6 4 18.2 0 20.6-4 23Z"/></clipPath></defs><rect width="32" height="32" rx="7.2" fill="url(#bg)"/><rect width="32" height="32" rx="7.2" fill="url(#glow)"/><g clip-path="url(#ratel-app-tile)"><path d="M28.4 18.3C28.6 17.3 27.6 16.3 26.2 15.7 24.8 13.6 22.4 12 19.6 11.2 15.6 10.1 10.8 10.4 6.5 12.2 3.2 13.6 0 15.6-2 17V34H13.5C14.5 28.5 17 24.6 20.6 22.6 22.4 21.6 24.6 21 26.6 20.6 27.8 20.3 28.3 19.3 28.4 18.3Z" fill="#0d0d10"/><path d="M28.4 18.3C28.6 17.3 27.6 16.3 26.2 15.7 24.8 13.6 22.4 12 19.6 11.2 15.6 10.1 10.8 10.4 6.5 12.2 3.2 13.6 0 15.6-2 17V34H13.5C14.5 28.5 17 24.6 20.6 22.6 22.4 21.6 24.6 21 26.6 20.6 27.8 20.3 28.3 19.3 28.4 18.3Z" fill="#f4f4f7" clip-path="url(#ratel-app-mantle)"/><ellipse cx="13.6" cy="15.3" rx="1.6" ry="1.3" fill="#0d0d10"/><circle cx="22.4" cy="16.9" r="1" fill="#c4b5ff"/></g></g>
+  <rect x="101.5" y="101.5" width="821" height="821" rx="184.5" fill="none" stroke="url(#rim)" stroke-width="3"/>
+</svg>

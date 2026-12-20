@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.tsbuildinfo
+coverage/
+.ratel/
+.DS_Store
+._*
+release/

@@ -1,0 +1,35 @@
+{
+  "name": "ratel",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first change impact analysis for software projects.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/ui",
+    "packages/server",
+    "packages/cli",
+    "packages/mcp",
+    "packages/desktop"
+  ],
+  "scripts": {
+    "start": "npm run build && node packages/cli/dist/index.js ui",
+    "dev": "node scripts/dev.mjs",
+    "build": "tsc -b && npm run build -w @ratel/ui",
+    "postbuild": "node -e \"for (const p of ['cli', 'mcp']) require('fs').chmodSync('packages/' + p + '/dist/index.js', 0o755)\"",
+    "clean": "tsc -b --clean",
+    "test": "vitest run",
+    "ratel": "node packages/cli/dist/index.js",
+    "desktop": "npm run build && electron packages/desktop",
+    "desktop:dist": "npm run build && node scripts/package-desktop.mjs"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "~5.9.3",
+    "vitest": "^5.1.2"
+  }
+}

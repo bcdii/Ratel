@@ -1,0 +1,46 @@
+{
+  "name": "@ratel/server",
+  "version": "0.1.0",
+  "description": "Ratel local HTTP server: REST API, live events and the web UI.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@ratel/core": "0.1.0",
+    "@ratel/ui": "0.1.0"
+  },
+  "engines": {
+    "node": ">=20.11"
+  },
+  "keywords": [
+    "ratel",
+    "change-impact",
+    "code-review",
+    "ai-agents",
+    "mcp",
+    "dependency-graph",
+    "git"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bcdii/Ratel.git",
+    "directory": "packages/server"
+  },
+  "homepage": "https://github.com/bcdii/Ratel#readme",
+  "bugs": {
+    "url": "https://github.com/bcdii/Ratel/issues"
+  }
+}

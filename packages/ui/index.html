@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Ratel</title>
+    <script>
+      // Apply the saved theme before first paint (no flash).
+      (function () {
+        var p = localStorage.getItem('ratel-theme');
+        var dark = p === 'system' ? matchMedia('(prefers-color-scheme: dark)').matches : p !== 'light';
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

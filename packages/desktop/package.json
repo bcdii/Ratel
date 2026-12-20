@@ -1,0 +1,31 @@
+{
+  "name": "@ratel/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ratel desktop app: the local interface in a native window (Electron).",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "@ratel/core": "0.1.0",
+    "@ratel/server": "0.1.0",
+    "@ratel/ui": "0.1.0"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "author": "Ratel",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bcdii/Ratel.git",
+    "directory": "packages/desktop"
+  },
+  "homepage": "https://github.com/bcdii/Ratel#readme",
+  "bugs": {
+    "url": "https://github.com/bcdii/Ratel/issues"
+  }
+}

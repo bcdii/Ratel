@@ -1,0 +1,33 @@
+{
+  "appId": "dev.ratel.desktop",
+  "productName": "Ratel",
+  "copyright": "MIT License",
+  "directories": {
+    "output": "release",
+    "buildResources": "build"
+  },
+  "files": ["dist/**/*", "build/icon.png", "package.json", "!**/*.map", "!**/*.d.ts"],
+  "asar": true,
+  "mac": {
+    "category": "public.app-category.developer-tools",
+    "icon": "build/icon.png",
+    "target": ["dmg", "zip"],
+    "darkModeSupport": true
+  },
+  "dmg": {
+    "title": "Ratel"
+  },
+  "win": {
+    "icon": "build/icon.png",
+    "target": ["nsis", "portable"]
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true
+  },
+  "linux": {
+    "icon": "build/icon.png",
+    "category": "Development",
+    "target": ["AppImage", "deb"]
+  }
+}
