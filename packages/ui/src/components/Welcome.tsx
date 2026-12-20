@@ -1,12 +1,8 @@
-import { Monitor, Moon, Sun, TriangleExclamationPoint } from '../icons';
+import { TriangleExclamationPoint } from '../icons';
+import { t } from '../i18n';
 import type { ThemePreference } from '../theme';
 import { OpenProject } from './OpenProject';
-
-const THEMES: { id: ThemePreference; label: string; icon: typeof Sun }[] = [
-  { id: 'system', label: 'System', icon: Monitor },
-  { id: 'light', label: 'Light', icon: Sun },
-  { id: 'dark', label: 'Dark', icon: Moon },
-];
+import { LanguageSwitch, THEMES } from './Settings';
 
 /** Shown while no project is open: nothing is analysed or watched until the user picks one. */
 export function Welcome({
@@ -28,20 +24,23 @@ export function Welcome({
           Ratel
           <span className="version">beta</span>
         </div>
-        <div className="segmented" role="group" aria-label="Theme">
-          {THEMES.map((t) => (
-            <button key={t.id} type="button" aria-pressed={theme === t.id} title={t.label} onClick={() => onTheme(t.id)}>
-              <t.icon size={14} />
-              {theme === t.id ? t.label : null}
-            </button>
-          ))}
+        <div className="welcome-switches">
+          <LanguageSwitch compact />
+          <div className="segmented" role="group" aria-label={t('Theme')}>
+            {THEMES().map((th) => (
+              <button key={th.id} type="button" aria-pressed={theme === th.id} title={th.label} onClick={() => onTheme(th.id)}>
+                <th.icon size={14} />
+                {theme === th.id ? th.label : null}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       <main className="welcome-main">
         <div className="welcome-intro">
-          <h1>Choose a project to get started</h1>
-          <p>Ratel follows the changes in your project and shows what changed, what it affects and what deserves attention. Nothing is analysed until you choose a folder.</p>
+          <h1>{t('Choose a project to get started')}</h1>
+          <p>{t('Ratel follows the changes in your project and shows what changed, what it affects and what deserves attention. Nothing is analysed until you choose a folder.')}</p>
         </div>
         {error ? (
           <div className="banner error">
@@ -50,7 +49,7 @@ export function Welcome({
           </div>
         ) : null}
         <OpenProject embedded currentRoot={undefined} onClose={() => undefined} onOpened={onOpened} />
-        <p className="welcome-foot t3 xs">Everything runs locally on this machine. Your code never leaves your computer.</p>
+        <p className="welcome-foot t3 xs">{t('Everything runs locally on this machine. Your code never leaves your computer.')}</p>
       </main>
     </div>
   );

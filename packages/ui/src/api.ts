@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { AnalysisReport, Architecture, ChangedFile, ChangeSession, ProjectInfo, ReviewDecision } from '@ratel/core';
+import { t } from './i18n';
 
 export type {
   AnalysisReport,
@@ -10,6 +11,7 @@ export type {
   ChangedFile,
   ChangeSession,
   ContractChange,
+  Evidence,
   ImpactGraph,
   ImpactGraphEdge,
   ImpactGraphNode,
@@ -55,7 +57,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     } catch {
       // not json
     }
-    throw new Error(message);
+    throw new Error(serverMessage(message));
   }
   const type = res.headers.get('content-type') ?? '';
   return (type.includes('application/json') ? res.json() : res.text()) as Promise<T>;
@@ -109,3 +111,35 @@ export function useServerEvents(handler: (event: ServerEvent, data: { id?: strin
     return () => source.close();
   }, []);
 }
+
+/** The server answers in English; known messages are shown in the interface language. */
+const SERVER_MESSAGES: [RegExp, (m: RegExpExecArray) => string][] = [
+  [/^Folder not found: (.+)$/s, (m) => t('Folder not found: {path}', { path: m[1] })],
+  [/^Not a folder: (.+)$/s, (m) => t('Not a folder: {path}', { path: m[1] })],
+  [/^Could not read the folder: (.+)$/s, (m) => t('Could not read the folder: {path}', { path: m[1] })],
+  [/^(.+) is not a git repository\. /s, (m) => t('{path} is not a git repository. Ratel uses git to know what changed: run "git init" and make an initial commit in that folder.', { path: m[1] })],
+  [/^Use an absolute path, for example (.+)\.$/s, (m) => t('Use an absolute path, for example {path}.', { path: m[1] })],
+  [/^Could not open the folder picker: (.+)$/s, (m) => t('Could not open the folder picker: {reason}', { reason: m[1] })],
+  [/^Could not open the editor: (.+)$/s, (m) => t('Could not open the editor: {reason}', { reason: m[1] })],
+];
+
+function serverMessage(message: string): string {
+  for (const [re, make] of SERVER_MESSAGES) {
+    const m = re.exec(message);
+    if (m) return make(m);
+  }
+  return t(message);
+}
+
+/** Fixed server messages, listed so they are translated (see serverMessage). */
+export const FIXED_SERVER_MESSAGES = [
+  t('Provide a folder path.'),
+  t('No folder picker found (install zenity or kdialog). Use the folder browser or paste the path instead.'),
+  t('No project open. Choose a project first.'),
+  t('File not found.'),
+  t('Nothing to review: there is no analysis with changes.'),
+  t('The changes have moved on since you opened this analysis. Review again before deciding.'),
+  t('This session is monitored by another process (CLI or MCP) and must be stopped there.'),
+  t('Invalid path'),
+  t('Session not found'),
+];

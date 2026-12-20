@@ -35,6 +35,8 @@ export interface ProtectionRule {
   evaluate(ctx: ProtectionContext): Omit<Risk, 'id' | 'rule'>[];
 }
 
+type RiskParams = NonNullable<Risk['params']>;
+
 const MAX_EVIDENCE = 8;
 
 function listEvidence<T>(items: T[], map: (item: T) => Evidence): Evidence[] {
@@ -53,6 +55,7 @@ const contractRemoved: ProtectionRule = {
         return {
           severity: dependents.length ? 'high' : 'medium',
           title: `Export removed: ${c.symbol}`,
+          params: { symbol: c.symbol, file: c.file, count: dependents.length },
           description: dependents.length
             ? `\`${c.symbol}\` was removed from ${c.file}, which is imported by ${dependents.length} file(s). Any of them using it will break.`
             : `\`${c.symbol}\` was removed from ${c.file}. No internal importer found, but external consumers may rely on it.`,
@@ -77,6 +80,7 @@ const contractChanged: ProtectionRule = {
           return {
             severity: 'info' as Severity,
             title: `Signature extended (backward compatible): ${c.symbol}`,
+            params: { symbol: c.symbol, file: c.file, compatible: 1 } as RiskParams,
             description: `\`${c.symbol}\` in ${c.file} only gained optional parameters. Existing callers keep working.`,
             files: [c.file],
             evidence: [
@@ -89,6 +93,7 @@ const contractChanged: ProtectionRule = {
           // An incompatible change with importers is likely to break them; with none it may still break external users.
           severity: (dependents.length ? 'high' : 'medium') as Severity,
           title: `Signature changed: ${c.symbol}`,
+          params: { symbol: c.symbol, kind: c.symbolKind, file: c.file, count: dependents.length } as RiskParams,
           description: `The public contract of \`${c.symbol}\` (${c.symbolKind}) in ${c.file} changed. ${
             dependents.length ? `${dependents.length} file(s) import this module.` : 'No internal importer found.'
           }`,
@@ -121,6 +126,7 @@ const danglingImport: ProtectionRule = {
       return {
         severity: 'high' as Severity,
         title: renamed ? `Imports still point to old path ${target}` : `Imports point to deleted file ${target}`,
+        params: { target, count: importers.length, ...(renamed ? { renamedTo: renamed.path } : {}) },
         description: renamed
           ? `${target} was renamed to ${renamed.path}, but ${importers.length} file(s) still import the old path.`
           : `${target} was deleted, but ${importers.length} file(s) still import it.`,
@@ -145,6 +151,7 @@ const unresolvedImport: ProtectionRule = {
         out.push({
           severity: 'high',
           title: `Unresolved import '${u.specifier}'`,
+          params: { specifier: u.specifier, file: c.path },
           description: `${c.path} imports '${u.specifier}', which does not resolve to any file in the project.`,
           files: [c.path],
           evidence: [{ kind: 'diff', file: c.path, line: line.line, detail: line.text.trim() }],
@@ -164,6 +171,13 @@ const manifestDeps: ProtectionRule = {
     return [...byFile.entries()].map(([file, list]) => ({
       severity: list.some((m) => m.section === 'dependencies' || m.section === 'peerDependencies') ? 'medium' : 'low',
       title: `Dependencies changed in ${file}`,
+      params: {
+        file,
+        count: list.length,
+        added: list.filter((m) => m.change === 'added').length,
+        removed: list.filter((m) => m.change === 'removed').length,
+        updated: list.filter((m) => m.change === 'changed').length,
+      },
       description: `${list.length} dependency change(s): ${list.filter((m) => m.change === 'added').length} added, ${
         list.filter((m) => m.change === 'removed').length
       } removed, ${list.filter((m) => m.change === 'changed').length} updated.`,
@@ -185,6 +199,7 @@ const installScripts: ProtectionRule = {
       .map((m) => ({
         severity: 'high' as Severity,
         title: `Install lifecycle script ${m.change}: ${m.name}`,
+        params: { name: m.name, change: m.change },
         description: `\`${m.name}\` runs automatically on install. Review it carefully: it executes on every machine that installs this package.`,
         files: [m.file],
         evidence: [{ kind: 'manifest' as const, file: m.file, detail: `scripts.${m.name}: ${m.after}` }],
@@ -202,6 +217,7 @@ const lockfileOnly: ProtectionRule = {
       {
         severity: 'low',
         title: 'Lockfile changed without manifest change',
+        params: {},
         description: 'Resolved dependency versions changed while package.json did not. This may be an unintended reinstall or upgrade.',
         files: lockfiles.map((l) => l.path),
         evidence: lockfiles.map((l) => ({ kind: 'file' as const, file: l.path, detail: `+${l.additions} −${l.deletions}` })),
@@ -221,6 +237,7 @@ const sensitiveFile: ProtectionRule = {
       .map((c) => ({
         severity: 'critical' as Severity,
         title: `Sensitive file ${c.status}: ${c.path}`,
+        params: { file: c.path, status: c.status },
         description: 'Files like this usually hold credentials or keys and should not be created or modified by an automated change without review.',
         files: [c.path],
         evidence: [{ kind: 'file' as const, file: c.path, detail: `status: ${c.status}${c.untracked ? ' (untracked)' : ''}` }],
@@ -280,6 +297,7 @@ const secretPattern: ProtectionRule = {
         out.push({
           severity: 'high',
           title: `Possible secret added in ${file}`,
+          params: { file },
           description: 'An added line looks like a credential. Secrets should come from environment or a secret manager, never from source.',
           files: [file],
           evidence: hits.slice(0, MAX_EVIDENCE),
@@ -313,6 +331,7 @@ const suspiciousPattern: ProtectionRule = {
         out.push({
           severity: 'low',
           title: `Patterns worth a look in ${file}`,
+          params: { file, patterns: hits.map((h) => h.detail.split(':')[0]).filter((v, i, a) => a.indexOf(v) === i).join(', ') },
           description: hits.map((h) => h.detail.split(':')[0]).filter((v, i, a) => a.indexOf(v) === i).join(', ') + ' added.',
           files: [file],
           evidence: hits.slice(0, MAX_EVIDENCE),
@@ -334,6 +353,7 @@ const configChanged: ProtectionRule = {
       {
         severity: 'medium',
         title: `Build/tooling configuration changed (${files.length})`,
+        params: { count: files.length },
         description: 'Configuration changes affect how the whole project builds, tests or deploys, not just the files touched.',
         files: files.map((f) => f.path),
         evidence: files.map((f) => ({ kind: 'file' as const, file: f.path, detail: `${f.status} +${f.additions} −${f.deletions}` })),
@@ -352,6 +372,7 @@ const hotspot: ProtectionRule = {
       .map(([file, n]) => ({
         severity: 'medium' as Severity,
         title: `High fan-in file changed: ${file}`,
+        params: { file, count: n },
         description: `${n} file(s) depend on ${file} directly or transitively. Small changes here propagate widely.`,
         files: [file],
         evidence: listEvidence(ctx.directDependents.get(file) ?? [], (d) => ({
@@ -373,6 +394,7 @@ const largeChange: ProtectionRule = {
       .map((c) => ({
         severity: 'low' as Severity,
         title: `Large change in ${c.path}`,
+        params: { file: c.path, count: c.additions + c.deletions },
         description: `${c.additions + c.deletions} lines changed. Large rewrites are harder to review and more likely to include unintended edits.`,
         files: [c.path],
         evidence: [{ kind: 'file' as const, file: c.path, detail: `+${c.additions} −${c.deletions}` }],
@@ -390,6 +412,7 @@ const testsMissing: ProtectionRule = {
       {
         severity: 'info',
         title: 'Source changed without test changes',
+        params: { count: src.length },
         description: `${src.length} source file(s) changed and no test file was added or modified.`,
         files: src.map((s) => s.path),
         evidence: listEvidence(src, (s) => ({ kind: 'file' as const, file: s.path, detail: s.status })),
@@ -405,6 +428,7 @@ const outOfScope: ProtectionRule = {
     return unrelated.map((s) => ({
       severity: 'low' as Severity,
       title: `Possibly out of scope: ${s.file}`,
+      params: { file: s.file },
       description: 'No term from the task intent appears in this file path or in the changed code, and it is not directly connected to any in-scope file. (Heuristic.)',
       files: [s.file],
       evidence: [{ kind: 'intent' as const, file: s.file, detail: 'no intent term matched; no dependency link to in-scope files' }],

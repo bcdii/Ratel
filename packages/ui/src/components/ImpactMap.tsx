@@ -34,21 +34,23 @@ import { createPortal } from 'react-dom';
 import { api, type AnalysisReport, type ImpactGraphEdge, type ImpactGraphNode } from '../api';
 import { layerOf, type Layer } from '@ratel/core/layers';
 import { baseName, STATUS_TITLE } from '../format';
+import { perLocale, plural, t, tr } from '../i18n';
+import { riskTitle } from '../risk-text';
 
 /* ═════════════ what each icon means ═════════════ */
 
 export type Category = Layer;
 
-export const CATEGORY: Record<Category, { label: string; meaning: string; icon: IconComponent }> = {
-  code: { label: 'Code', meaning: 'Source file', icon: Code2 },
-  module: { label: 'Modules', meaning: 'Module or context', icon: Atom },
-  data: { label: 'Data', meaning: 'Data and data services', icon: Database },
-  server: { label: 'Services', meaning: 'Routes, services and infrastructure', icon: Server },
-  ui: { label: 'Interface', meaning: 'UI component', icon: LayoutDashboard },
-  test: { label: 'Tests', meaning: 'Tests', icon: FlaskConical },
-  config: { label: 'Config', meaning: 'Configuration', icon: Settings },
-  package: { label: 'Packages', meaning: 'External dependency', icon: Package },
-};
+export const CATEGORY = perLocale<Record<Category, { label: string; meaning: string; icon: IconComponent }>>(() => ({
+  code: { label: t('Code'), meaning: t('Source file'), icon: Code2 },
+  module: { label: t('Modules'), meaning: t('Module or context'), icon: Atom },
+  data: { label: t('Data'), meaning: t('Data and data services'), icon: Database },
+  server: { label: t('Services'), meaning: t('Routes, services and infrastructure'), icon: Server },
+  ui: { label: t('Interface'), meaning: t('UI component'), icon: LayoutDashboard },
+  test: { label: t('Tests'), meaning: t('Tests'), icon: FlaskConical },
+  config: { label: t('Config'), meaning: t('Configuration'), icon: Settings },
+  package: { label: t('Packages'), meaning: t('External dependency'), icon: Package },
+}));
 
 /** Same classification as the architecture view: it lives in the core. */
 export function categoryOf(n: Pick<ImpactGraphNode, 'path' | 'isTest' | 'kind'>): Category {
@@ -62,29 +64,29 @@ export const displayName = (n: { path: string; kind?: ImpactGraphNode['kind'] })
 type State = ImpactGraphNode['state'];
 type Relation = ImpactGraphEdge['relation'];
 
-export const STATE_LABEL: Record<State, string> = {
-  changed: 'Changed',
-  related: 'Dependency',
-  ok: 'No impact',
-  attention: 'Potential impact',
-  broken: 'Broken',
-};
+export const STATE_LABEL = perLocale<Record<State, string>>(() => ({
+  changed: t('Changed'),
+  related: t('Dependency'),
+  ok: t('No impact'),
+  attention: t('Potential impact'),
+  broken: t('Broken'),
+}));
 
-const STATE_LONG: Record<State, string> = {
-  changed: 'Changed',
-  related: 'Dependency',
-  ok: 'Dependent with no impact found',
-  attention: 'Potential impact',
-  broken: 'Breakage found',
-};
+const STATE_LONG = perLocale<Record<State, string>>(() => ({
+  changed: t('Changed'),
+  related: t('Dependency'),
+  ok: t('Dependent with no impact found'),
+  attention: t('Potential impact'),
+  broken: t('Breakage found'),
+}));
 
-const RELATION_LABEL: Record<Relation, string> = {
-  dependency: 'Dependency',
-  dependent: 'Dependent',
-  potential: 'Potential impact',
-  broken: 'Breakage found',
-  unknown: 'Undetermined relation',
-};
+const RELATION_LABEL = perLocale<Record<Relation, string>>(() => ({
+  dependency: t('Dependency'),
+  dependent: t('Dependent'),
+  potential: t('Potential impact'),
+  broken: t('Breakage found'),
+  unknown: t('Undetermined relation'),
+}));
 
 const STATE_RANK: Record<State, number> = { changed: 0, related: 0, ok: 0, attention: 1, broken: 2 };
 const REL_RANK: Record<Relation, number> = { dependent: 0, dependency: 0, unknown: 1, potential: 2, broken: 3 };
@@ -96,9 +98,9 @@ export function worstState(nodes: ImpactGraphNode[]): State {
 }
 
 function pillText(n: ImpactGraphNode): string {
-  if (n.kind === 'package' && n.isNew) return 'New package';
-  if (n.role === 'changed') return n.status === 'added' ? 'New' : n.status === 'deleted' ? 'Deleted' : 'Changed';
-  return STATE_LABEL[n.state];
+  if (n.kind === 'package' && n.isNew) return t('New package');
+  if (n.role === 'changed') return n.status === 'added' ? t('New') : n.status === 'deleted' ? t('Deleted') : t('Changed');
+  return STATE_LABEL()[n.state];
 }
 
 /* ═════════════ layout: a mind map around the change ═════════════ */
@@ -154,13 +156,13 @@ function sideColumn(n: ImpactGraphNode): number {
   return Math.min(n.distance, 3);
 }
 
-const COLUMN_TITLE: Record<number, string> = {
-  [-1]: 'Used by the change',
-  0: 'Changed',
-  1: 'Direct dependents',
-  2: 'Dependents · level 2',
-  3: 'Level 3 or more',
-};
+const COLUMN_TITLE = perLocale<Record<number, string>>(() => ({
+  [-1]: t('Used by the change'),
+  0: t('Changed'),
+  1: t('Direct dependents'),
+  2: t('Dependents · level 2'),
+  3: t('Level 3 or more'),
+}));
 
 const MONOREPO_ROOT = new Set(['packages', 'apps', 'libs', 'services', 'modules']);
 
@@ -349,7 +351,7 @@ function edgePath(a: Box, b: Box): { d: string; p1: [number, number]; p2: [numbe
 const pillWidth = (text: string) => Math.round(text.length * 6 + 18);
 
 function Tile({ category, x, y, size = 36, icon: Override }: { category: Category; x: number; y: number; size?: number; icon?: IconComponent }) {
-  const Icon = Override ?? CATEGORY[category].icon;
+  const Icon = Override ?? CATEGORY()[category].icon;
   const icon = Math.round(size / 2);
   return (
     <g transform={`translate(${x},${y})`}>
@@ -403,7 +405,7 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
   const seenPaths = useRef<Set<string> | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 600, h: 360 });
-  const [t, setT] = useState({ x: 0, y: 0, k: 1 });
+  const [tf, setT] = useState({ x: 0, y: 0, k: 1 });
   const [panning, setPanning] = useState(false);
   const [showIcons, setShowIcons] = useState(false);
   const [full, setFull] = useState(false);
@@ -573,7 +575,7 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
 
   const onPointerDown = (e: ReactPointerEvent) => {
     if ((e.target as Element).closest('[data-hit], .mm-side, .mm-side-tab, .map-tools')) return;
-    drag.current = { x: e.clientX, y: e.clientY, tx: t.x, ty: t.y, moved: false };
+    drag.current = { x: e.clientX, y: e.clientY, tx: tf.x, ty: tf.y, moved: false };
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
   };
   const onPointerMove = (e: ReactPointerEvent) => {
@@ -640,8 +642,8 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
     return { nodes, edges };
   }, [selection, display, graph]);
 
-  if (!graph) return <div className="map-empty t2 sm">This analysis came from an earlier version without the map. Re-analyse to see it.</div>;
-  if (!graph.nodes.length) return <div className="map-empty t2 sm">No source file changed: there are no dependencies to map.</div>;
+  if (!graph) return <div className="map-empty t2 sm">{t('This analysis came from an earlier version without the map. Re-analyse to see it.')}</div>;
+  if (!graph.nodes.length) return <div className="map-empty t2 sm">{t('No source file changed: there are no dependencies to map.')}</div>;
 
   const maxDistance = Math.max(0, ...graph.nodes.map((n) => (n.role === 'dependent' ? n.distance : 0)));
   const boxes = [...lay.boxes.values()];
@@ -661,7 +663,7 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
         data-hit
         role="button"
         tabIndex={0}
-        aria-label={`${n.path}: ${STATE_LONG[n.state]}`}
+        aria-label={`${n.path}: ${STATE_LONG()[n.state]}`}
         onClick={(ev) => {
           ev.stopPropagation();
           onSelect(sel ? undefined : { kind: 'node', path: n.path });
@@ -685,7 +687,7 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
         ) : null}
         {isRisky ? (
           <g transform={`translate(${W - 13},-9)`} className="risk-badge">
-            <title>Risk found</title>
+            <title>{t('Risk found')}</title>
             <circle cx={9} cy={9} r={11} />
             <ShieldAlert x={2} y={2} width={14} height={14} />
           </g>
@@ -697,7 +699,7 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
   const groupCard = (b: Box, g: Group) => {
     const dim = focus && !focus.nodes.has(b.id) && !(g.expanded && g.members.some((m) => focus.nodes.has(m.path)));
     const sel = selection?.kind === 'group' && selection.id === g.id;
-    const label = g.area ?? CATEGORY[g.category].label;
+    const label = g.area ?? CATEGORY()[g.category].label;
     const flagged = g.area ? g.members.filter((m) => risky.has(m.path)).length : g.members.filter((m) => m.state === 'broken' || m.state === 'attention').length;
     const icon = g.area ? Folder : undefined;
     const Chevron = g.expanded ? ChevronUp : ChevronDown;
@@ -710,7 +712,7 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
       return (
         <g key={b.id} className={`mm-group open s-${g.state}${dim ? ' dim' : ''}${sel ? ' sel' : ''}`} style={{ transform: `translate(${b.x}px,${b.y}px)` }}>
           <rect className="frame" x={-FPAD} y={0} width={b.w + FPAD * 2} height={b.h} rx={14} />
-          <g className="head" data-hit role="button" tabIndex={0} aria-expanded aria-label={`${label}: recolher`} onClick={onClick} onKeyDown={(ev) => (ev.key === 'Enter' || ev.key === ' ') && onClick(ev)}>
+          <g className="head" data-hit role="button" tabIndex={0} aria-expanded aria-label={t('{name}: collapse', { name: label })} onClick={onClick} onKeyDown={(ev) => (ev.key === 'Enter' || ev.key === ' ') && onClick(ev)}>
             <rect className="head-hit" x={-FPAD} y={0} width={b.w + FPAD * 2} height={HEAD + FPAD} rx={14} />
             <Tile category={g.category} x={2} y={FPAD + 2} size={24} icon={icon} />
             <text className="head-t" x={34} y={FPAD + 18}>
@@ -721,8 +723,8 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
         </g>
       );
     }
-    const noun = g.area ? 'changed' : 'files';
-    const pill = flagged && !g.area ? `${g.members.length} ${noun} · ${flagged} ${flagged === 1 ? 'alert' : 'alerts'}` : `${g.members.length} ${noun}`;
+    const count = g.area ? t('{n} changed', { n: g.members.length }) : plural(g.members.length, '{n} file', '{n} files');
+    const pill = flagged && !g.area ? `${count} · ${plural(flagged, '{n} alert', '{n} alerts')}` : count;
     return (
       <g
         key={b.id}
@@ -732,7 +734,7 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
         role="button"
         tabIndex={0}
         aria-expanded={false}
-        aria-label={`${label}: ${g.members.length} files. Expand`}
+        aria-label={t('{name}: {n} files. Expand', { name: label, n: g.members.length })}
         onClick={onClick}
         onKeyDown={(ev) => (ev.key === 'Enter' || ev.key === ' ') && onClick(ev)}
       >
@@ -747,7 +749,7 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
         <Chevron x={W - 24} y={H / 2 - 7} width={14} height={14} className="chev" />
         {g.area && flagged ? (
           <g transform={`translate(${W - 22},-10)`} className="risk-badge">
-            <title>{`${flagged} ${flagged === 1 ? 'file with a risk found' : 'files with a risk found'}`}</title>
+            <title>{plural(flagged, '{n} file with a risk found', '{n} files with a risk found')}</title>
             <rect width={flagged > 9 ? 34 : 28} height={20} rx={10} />
             <ShieldAlert x={5} y={4} width={12} height={12} />
             <text x={19} y={14}>
@@ -760,19 +762,19 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
   };
 
   const view = (
-    <div className={`map mm${large ? ' map-large' : ''}${full ? ' map-full' : ''}${sideShown ? ' has-side' : ''}`} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? 'Full-screen dependency map' : undefined}>
+    <div className={`map mm${large ? ' map-large' : ''}${full ? ' map-full' : ''}${sideShown ? ' has-side' : ''}`} role={full ? 'dialog' : undefined} aria-modal={full || undefined} aria-label={full ? t('Full-screen dependency map') : undefined}>
       <div className={`map-canvas${panning ? ' panning' : ''}`} ref={wrapRef} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={() => (drag.current = null)}>
-        <svg width={size.w} height={size.h} role="img" aria-label="Dependency and impact map">
+        <svg width={size.w} height={size.h} role="img" aria-label={t('Dependency and impact map')}>
           <defs>
-            <pattern id="map-grid" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform={`translate(${t.x % 24},${t.y % 24})`}>
+            <pattern id="map-grid" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform={`translate(${tf.x % 24},${tf.y % 24})`}>
               <path d="M24 0H0V24" className="map-gridline" />
             </pattern>
           </defs>
           <rect width="100%" height="100%" fill="url(#map-grid)" />
-          <g transform={`translate(${t.x},${t.y}) scale(${t.k})`}>
+          <g transform={`translate(${tf.x},${tf.y}) scale(${tf.k})`}>
             {lay.titles.map((ti) => (
               <text key={ti.col} className="mm-col-title" x={ti.x} y={ti.y}>
-                {COLUMN_TITLE[ti.col]}
+                {COLUMN_TITLE()[ti.col]}
               </text>
             ))}
             {boxes.filter((b) => b.group?.expanded && b.group.members.length > 1).map((b) => groupCard(b, b.group!))}
@@ -804,7 +806,7 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
                       }
                     }}
                   >
-                    <title>{single ? `${displayName({ path: single.from })} → ${displayName({ path: single.to })}: ${RELATION_LABEL[single.relation]}` : `${e.edges.length} links`}</title>
+                    <title>{single ? `${displayName({ path: single.from })} → ${displayName({ path: single.to })}: ${RELATION_LABEL()[single.relation]}` : plural(e.edges.length, '{n} link', '{n} links')}</title>
                   </path>
                 </g>
               );
@@ -816,50 +818,50 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
 
         <div className="map-tools">
           {maxDistance > 1 ? (
-            <div className="segmented seg-xs" role="group" aria-label="Dependency levels">
+            <div className="segmented seg-xs" role="group" aria-label={t('Dependency levels')}>
               {[1, 2, 99].filter((d) => d === 99 || d < maxDistance).map((d) => (
-                <button key={d} type="button" aria-pressed={depth === d} onClick={() => setDepth(d)} title={d === 99 ? 'All levels' : `Up to level ${d}`}>
-                  {d === 99 ? 'All' : `Level ${d}`}
+                <button key={d} type="button" aria-pressed={depth === d} onClick={() => setDepth(d)} title={d === 99 ? t('All levels') : t('Up to level {n}', { n: d })}>
+                  {d === 99 ? t('All') : t('Level {n}', { n: d })}
                 </button>
               ))}
             </div>
           ) : null}
           {groupCount ? (
-            <button type="button" className="map-btn" title={anyClosed ? 'Open all groups' : 'Group again'} onClick={() => (setExpanded(anyClosed ? new Set([...display.groups.keys()]) : new Set()), onSelect(undefined))}>
+            <button type="button" className="map-btn" title={anyClosed ? t('Open all groups') : t('Group again')} onClick={() => (setExpanded(anyClosed ? new Set([...display.groups.keys()]) : new Set()), onSelect(undefined))}>
               {anyClosed ? <ChevronsUpDown size={13} /> : <ChevronsDownUp size={13} />}
-              <span className="lbl">{anyClosed ? 'Open groups' : 'Group'}</span>
+              <span className="lbl">{anyClosed ? t('Open groups') : t('Group')}</span>
             </button>
           ) : null}
           <div className="map-zoom">
-            <button type="button" onClick={() => zoom(1 / 1.2)} aria-label="Diminuir zoom">
+            <button type="button" onClick={() => zoom(1 / 1.2)} aria-label={t('Zoom out')}>
               <Minus size={14} />
             </button>
-            <span className="tnum">{Math.round(t.k * 100)}%</span>
-            <button type="button" onClick={() => zoom(1.2)} aria-label="Aumentar zoom">
+            <span className="tnum">{Math.round(tf.k * 100)}%</span>
+            <button type="button" onClick={() => zoom(1.2)} aria-label={t('Zoom in')}>
               <Plus size={14} />
             </button>
           </div>
-          <button type="button" className="map-btn icon" onClick={fit} aria-label="Fit the map to the visible area" title="Fit the map to the visible area">
+          <button type="button" className="map-btn icon" onClick={fit} aria-label={t('Fit the map to the visible area')} title={t('Fit the map to the visible area')}>
             <Scan size={14} />
           </button>
-          <button type="button" className={`map-btn${full ? ' on' : ''}`} onClick={() => setFull((v) => !v)} title={full ? 'Exit full screen (Esc)' : 'View the map full screen'}>
+          <button type="button" className={`map-btn${full ? ' on' : ''}`} onClick={() => setFull((v) => !v)} title={full ? t('Exit full screen (Esc)') : t('View the map full screen')}>
             {full ? <Minimize2 size={14} /> : <Maximize2 size={14} />}
-            <span className="lbl">{full ? 'Exit' : 'Full screen'}</span>
+            <span className="lbl">{full ? t('Exit') : t('Full screen')}</span>
           </button>
         </div>
 
-        {graph.truncated ? <div className="map-note xs">{graph.truncated} more distant items hidden</div> : null}
+        {graph.truncated ? <div className="map-note xs">{plural(graph.truncated, '{n} more distant item hidden', '{n} more distant items hidden')}</div> : null}
 
         {selection && panelOpen ? (
           <aside
             className="mm-side"
             style={{ width: panelW, top: PANEL_GAP + pos.dy, right: PANEL_GAP - pos.dx, maxHeight: size.h - PANEL_GAP * 2 - pos.dy }}
             onPointerDown={(e) => e.stopPropagation()}
-            aria-label="Selection details"
+            aria-label={t('Selection details')}
           >
             <div
               className="mm-side-bar"
-              title="Drag to move · double-click to dock it back"
+              title={t('Drag to move · double-click to dock it back')}
               onDoubleClick={() => setPos({ dx: 0, dy: 0 })}
               onPointerDown={(e) => {
                 if ((e.target as Element).closest('button')) return;
@@ -874,9 +876,9 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
               onPointerCancel={() => (panelDrag.current = null)}
             >
               <span className="mm-side-title">
-                <GripHorizontal size={14} /> Details
+                <GripHorizontal size={14} /> {t('Details')}
               </span>
-              <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => togglePanel(false)} title="Hide panel" aria-label="Hide panel">
+              <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => togglePanel(false)} title={t('Hide panel')} aria-label={t('Hide panel')}>
                 <PanelRightClose size={15} />
               </button>
             </div>
@@ -898,9 +900,9 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
           </aside>
         ) : null}
         {selection && !panelOpen ? (
-          <button type="button" className="mm-side-tab" onClick={() => togglePanel(true)} onPointerDown={(e) => e.stopPropagation()} title="Show details">
+          <button type="button" className="mm-side-tab" onClick={() => togglePanel(true)} onPointerDown={(e) => e.stopPropagation()} title={t('Show details')}>
             <PanelRightOpen size={15} />
-            <span>Details</span>
+            <span>{t('Details')}</span>
           </button>
         ) : null}
       </div>
@@ -909,47 +911,47 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
         {(['changed', 'related', 'ok', 'attention', 'broken'] as State[]).filter((s) => graph.nodes.some((n) => n.state === s)).map((s) => (
           <span key={s}>
             <i className={`sw s-${s}`} />
-            {STATE_LONG[s]}
+            {STATE_LONG()[s]}
           </span>
         ))}
         {risky.size ? (
           <span className="map-legend-ic risk">
             <ShieldAlert size={13} />
-            Risk
+            {t('Risk')}
           </span>
         ) : null}
         <button type="button" className={`map-legend-toggle${showIcons ? ' on' : ''}`} onClick={() => setShowIcons((v) => !v)} aria-expanded={showIcons}>
-          <Layers size={13} /> {showIcons ? 'Hide icons' : 'What the icons mean'}
+          <Layers size={13} /> {showIcons ? t('Hide icons') : t('What the icons mean')}
         </button>
         {collapsed.size ? (
           <button type="button" className="btn btn-ghost btn-sm map-collapse" onClick={() => setCollapsed(new Set())}>
-            <ChevronsUpDown size={14} /> Expand branches
+            <ChevronsUpDown size={14} /> {t('Expand branches')}
           </button>
         ) : null}
         {showIcons ? (
           <div className="map-legend-icons">
-        {(Object.keys(CATEGORY) as Category[]).filter((c) => present.has(c)).map((c) => {
-          const Icon = CATEGORY[c].icon;
+        {(Object.keys(CATEGORY()) as Category[]).filter((c) => present.has(c)).map((c) => {
+          const Icon = CATEGORY()[c].icon;
           return (
             <span key={c} className="map-legend-ic">
               <Icon size={13} />
-              {CATEGORY[c].meaning}
+              {CATEGORY()[c].meaning}
             </span>
           );
         })}
         {areas.size ? (
           <span className="map-legend-ic">
             <Folder size={13} />
-            Folder with changed files
+            {t('Folder with changed files')}
           </span>
         ) : null}
         <span className="map-legend-ic risk">
           <ShieldAlert size={13} />
-          Risk found
+          {t('Risk found')}
         </span>
         <span className="map-legend-ic">
           <GitBranch size={13} />
-          Relation between components
+          {t('Relation between components')}
         </span>
           </div>
         ) : null}
@@ -961,34 +963,32 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
 
 /* ═════════════ contextual panel ═════════════ */
 
-const KIND_LABEL: Record<string, string> = {
+const KIND_LABEL = perLocale<Record<string, string>>(() => ({
   import: 'import',
   're-export': 're-export',
   require: 'require',
-  dynamic: 'dynamic import',
-  'side-effect': 'import without symbols',
-  manifest: 'declaration in package.json',
+  dynamic: t('dynamic import'),
+  'side-effect': t('import without symbols'),
+  manifest: t('declaration in package.json'),
   unknown: 'import',
-};
+}));
 
 const shownSig = (sig: string | undefined) => (sig && !/^[A-Z][A-Za-z]+$/.test(sig) ? sig : undefined);
 
 function symbolList(symbols: string[]): string {
-  if (!symbols.length) return 'the module (side effect)';
-  if (symbols.includes('*')) return 'the whole module';
+  if (!symbols.length) return t('the module (side effect)');
+  if (symbols.includes('*')) return t('the whole module');
   return symbols.map((s) => (s === 'default' ? 'export default' : s)).join(', ');
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
 function Evidence({ file, edge, onOpen }: { file: string; edge: ImpactGraphEdge; onOpen(file: string, line: number): void }) {
   const lines = [...(edge.line ? [{ line: edge.line, text: `import … '${edge.specifier}'`, symbol: '' }] : []), ...(edge.uses ?? [])];
-  if (!lines.length) return <span className="t3">No locations found (dynamic import or require).</span>;
+  if (!lines.length) return <span className="t3">{t('No locations found (dynamic import or require).')}</span>;
   return (
     <ul className="mm-ev">
       {lines.map((u) => (
         <li key={`${u.line}:${u.symbol}`}>
-          <button type="button" onClick={() => onOpen(file, u.line)} title="Open in the editor at this line">
+          <button type="button" onClick={() => onOpen(file, u.line)} title={t('Open in the editor at this line')}>
             <span className="ln">
               {baseName(file)}:{u.line}
             </span>
@@ -1029,15 +1029,15 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
   };
 
   const openEditor = (file: string, line?: number) => {
-    setEditorMsg('Opening…');
+    setEditorMsg(t('Opening…'));
     api
       .openFile(file, line)
-      .then((r) => setEditorMsg(`Opened in ${r.opened}`))
+      .then((r) => setEditorMsg(t('Opened in {editor}', { editor: r.opened })))
       .catch((e: unknown) => setEditorMsg(e instanceof Error ? e.message : String(e)));
   };
 
   const close = (
-    <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label="Close">
+    <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={onClose} aria-label={t('Close')}>
       <X size={15} />
     </button>
   );
@@ -1049,7 +1049,7 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
     if (!first) return null;
     const cat = categoryOf(first);
     const area = selection.id.split(':area:')[1];
-    const GroupIcon = area ? Folder : CATEGORY[cat].icon;
+    const GroupIcon = area ? Folder : CATEGORY()[cat].icon;
     const state = worstState(members);
     return (
       <div className="mm-detail">
@@ -1058,10 +1058,18 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
             <GroupIcon size={18} />
           </span>
           <div className="mm-dtitle">
-            <div className="mm-dname">{area ? `Changed in ${area}` : CATEGORY[cat].meaning}</div>
+            <div className="mm-dname">{area ? t('Changed in {folder}', { folder: area }) : CATEGORY()[cat].meaning}</div>
             <div className="mm-dsub">
-              {plural(members.length, 'item', 'items')} ·{' '}
-              {first.role === 'changed' ? 'changed in this change' : first.role === 'dependency' ? 'used by the change' : first.isTest ? 'tests that depend on the change' : first.distance === 1 ? 'depend directly on the change' : `level ${first.distance} dependents`}
+              {plural(members.length, '{n} item', '{n} items')} ·{' '}
+              {first.role === 'changed'
+                ? t('changed in this change')
+                : first.role === 'dependency'
+                  ? t('used by the change')
+                  : first.isTest
+                    ? t('tests that depend on the change')
+                    : first.distance === 1
+                      ? t('depend directly on the change')
+                      : t('level {n} dependents', { n: first.distance })}
             </div>
           </div>
           {close}
@@ -1079,7 +1087,7 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
         </ul>
         <div className="mm-actions">
           <button type="button" className="btn btn-sm" onClick={onCentre}>
-            <Crosshair size={14} /> Center
+            <Crosshair size={14} /> {t('Center')}
           </button>
         </div>
       </div>
@@ -1098,22 +1106,32 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
             <GitBranch size={18} />
           </span>
           <div className="mm-dtitle">
-            <div className="mm-dname">{RELATION_LABEL[e.relation]}</div>
+            <div className="mm-dname">{RELATION_LABEL()[e.relation]}</div>
             <div className="mm-dsub">
-              <button type="button" className="mm-link" onClick={() => onSelect({ kind: 'node', path: e.from })}>
-                {nameOf(e.from)}
-              </button>{' '}
-              depends on{' '}
-              <button type="button" className="mm-link" onClick={() => onSelect({ kind: 'node', path: e.to })}>
-                {nameOf(e.to)}
-              </button>
+              {tr('{from} depends on {to}', {
+                from: (
+                  <button type="button" className="mm-link" onClick={() => onSelect({ kind: 'node', path: e.from })}>
+                    {nameOf(e.from)}
+                  </button>
+                ),
+                to: (
+                  <button type="button" className="mm-link" onClick={() => onSelect({ kind: 'node', path: e.to })}>
+                    {nameOf(e.to)}
+                  </button>
+                ),
+              })}
             </div>
           </div>
           {close}
         </header>
         <dl className="mm-dl">
-          <Row label="Why this link exists">
-            <code>{nameOf(e.from)}</code> uses <strong>{symbolList(e.symbols)}</strong> from <code>{nameOf(e.to)}</code>, via {KIND_LABEL[e.kind]}
+          <Row label={t('Why this link exists')}>
+            {tr('{from} uses {symbols} from {to}, via {kind}', {
+              from: <code>{nameOf(e.from)}</code>,
+              symbols: <strong>{symbolList(e.symbols)}</strong>,
+              to: <code>{nameOf(e.to)}</code>,
+              kind: KIND_LABEL()[e.kind],
+            })}
             {e.kind !== 'manifest' ? (
               <>
                 {' '}
@@ -1123,7 +1141,7 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
             .
           </Row>
           {e.symbols.length && !e.symbols.includes('*') ? (
-            <Row label="Functions and interfaces involved">
+            <Row label={t('Functions and interfaces involved')}>
               <span className="mm-chips">
                 {e.symbols.map((s) => (
                   <code key={s} className={affected.some((a) => a.symbol === s) ? 'hit' : ''}>
@@ -1133,16 +1151,16 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
               </span>
             </Row>
           ) : null}
-          <Row label="What can happen">
+          <Row label={t('What can happen')}>
             {e.targetDeleted ? (
-              <span className="tone-bad">The imported file was deleted: this import will fail.</span>
+              <span className="tone-bad">{t('The imported file was deleted: this import will fail.')}</span>
             ) : affected.length ? (
               <ul className="mm-aff">
                 {affected.map((a) => {
                   const c = report.contracts.find((x) => x.file === e.to && x.symbol === a.symbol);
                   return (
                     <li key={a.symbol} className={a.change === 'removed' ? 'tone-bad' : 'tone-warn'}>
-                      <code>{a.symbol}</code> {a.change === 'removed' ? 'was removed: this use will fail.' : 'changed signature: calls may break.'}
+                      <code>{a.symbol}</code> {a.change === 'removed' ? t('was removed: this use will fail.') : t('changed signature: calls may break.')}
                       {shownSig(c?.before) ? <code className="sig-before">{c!.before}</code> : null}
                       {shownSig(c?.after) ? <code className="sig-after">{c!.after}</code> : null}
                     </li>
@@ -1150,13 +1168,13 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
                 })}
               </ul>
             ) : e.relation === 'unknown' ? (
-              <span className="t2">Could not determine what is used: treat it as a possible impact.</span>
+              <span className="t2">{t('Could not determine what is used: treat it as a possible impact.')}</span>
             ) : (
-              <span className="tone-ok">Nothing confirmed: no symbol used here changed its contract.</span>
+              <span className="tone-ok">{t('Nothing confirmed: no symbol used here changed its contract.')}</span>
             )}
           </Row>
           {e.kind !== 'manifest' ? (
-            <Row label="Evidence in code">
+            <Row label={t('Evidence in code')}>
               <Evidence file={e.from} edge={e} onOpen={openEditor} />
             </Row>
           ) : null}
@@ -1164,11 +1182,11 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
         <div className="mm-actions">
           {e.kind !== 'manifest' ? (
             <button type="button" className="btn btn-sm btn-primary" onClick={() => openEditor(e.from, e.line)}>
-              <ExternalLink size={14} /> Open in editor
+              <ExternalLink size={14} /> {t('Open in editor')}
             </button>
           ) : null}
           <button type="button" className="btn btn-sm" onClick={onCentre}>
-            <Crosshair size={14} /> Center
+            <Crosshair size={14} /> {t('Center')}
           </button>
         </div>
         {editorMsg ? <div className="mm-msg t3 xs">{editorMsg}</div> : null}
@@ -1180,7 +1198,7 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
   const n = nodeOf(selection.path);
   if (!n) return null;
   const cat = categoryOf(n);
-  const Icon = CATEGORY[cat].icon;
+  const Icon = CATEGORY()[cat].icon;
   const change = report.changes.find((c) => c.path === n.path || c.oldPath === n.path);
   const contracts = report.contracts.filter((c) => c.file === n.path && c.change !== 'added');
   const incoming = graph.edges.filter((e) => e.to === n.path);
@@ -1201,80 +1219,91 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
   if (n.role === 'changed') {
     relation = (
       <>
-        Changed in this change
+        {t('Changed in this change')}
         {change ? (
           <>
             {' '}
-            · {STATUS_TITLE[change.status]} · <span className="add">+{change.additions}</span> <span className="del">−{change.deletions}</span>
+            · {STATUS_TITLE()[change.status]} · <span className="add">+{change.additions}</span> <span className="del">−{change.deletions}</span>
           </>
         ) : null}
       </>
     );
-    reason = incoming.length ? <>This is the starting point: {plural(incoming.length, 'file depends', 'files depend')} on it directly.</> : 'This is the starting point. No other file imports it.';
+    reason = incoming.length
+      ? plural(incoming.length, 'This is the starting point: {n} file depends on it directly.', 'This is the starting point: {n} files depend on it directly.')
+      : t('This is the starting point. No other file imports it.');
     const breaking = contracts.filter((c) => !c.compatible);
     consequence = breaking.length ? (
       <span className="tone-warn">
-        {plural(breaking.length, 'public contract changed', 'public contracts changed')} ({breaking.map((c) => c.symbol).join(', ')}): code using these symbols may break.
+        {plural(breaking.length, '{n} public contract changed ({symbols}): code using these symbols may break.', '{n} public contracts changed ({symbols}): code using these symbols may break.', {
+          symbols: breaking.map((c) => c.symbol).join(', '),
+        })}
       </span>
     ) : n.kind === 'config' ? (
-      'Configuration changes affect the project at build or run time. Review the diff.'
+      t('Configuration changes affect the project at build or run time. Review the diff.')
     ) : (
-      <span className="tone-ok">No public export changed: dependents should not break by contract.</span>
+      <span className="tone-ok">{t('No public export changed: dependents should not break by contract.')}</span>
     );
   } else if (n.role === 'dependency') {
     const users = incoming.filter((e) => nodeOf(e.from)?.role === 'changed').map((e) => nameOf(e.from));
     relation = isPackage ? (
       <>
-        External dependency
+        {t('External dependency')}
         {n.isNew ? (
           <>
             {' '}
-            · <strong>added in this change</strong>
+            · <strong>{t('added in this change')}</strong>
           </>
         ) : null}
       </>
     ) : (
-      'Dependency of the changed file'
+      t('Dependency of the changed file')
     );
     reason = (
       <>
-        {users.join(', ')} {users.length === 1 ? 'uses' : 'use'} {why ? <strong>{symbolList(why.symbols)}</strong> : 'this module'} from here.
+        {tr(users.length === 1 ? '{users} uses {what} from here.' : '{users} use {what} from here.', {
+          users: users.join(', '),
+          what: why ? <strong>{symbolList(why.symbols)}</strong> : t('this module'),
+        })}
       </>
     );
     consequence = n.isNew ? (
-      <span className="tone-warn">New package in the project: confirm it is needed, trustworthy and at a suitable version.</span>
+      <span className="tone-warn">{t('New package in the project: confirm it is needed, trustworthy and at a suitable version.')}</span>
     ) : (
-      'Not affected by this change. It appears because the changed file depends on it: a dependency is not a problem.'
+      t('Not affected by this change. It appears because the changed file depends on it: a dependency is not a problem.')
     );
   } else {
-    relation = n.distance === 1 ? 'Direct dependent of the changed file' : `Indirect dependent (level ${n.distance})`;
+    relation = n.distance === 1 ? t('Direct dependent of the changed file') : t('Indirect dependent (level {n})', { n: n.distance });
     reason = why ? (
-      <>
-        Uses <strong>{symbolList(why.symbols)}</strong> from <code>{nameOf(why.to)}</code>
-        {n.distance > 1 ? ', which in turn depends on the change' : ''}.
-      </>
+      tr(n.distance > 1 ? 'Uses {symbols} from {file}, which in turn depends on the change.' : 'Uses {symbols} from {file}.', {
+        symbols: <strong>{symbolList(why.symbols)}</strong>,
+        file: <code>{nameOf(why.to)}</code>,
+      })
     ) : (
-      'Imports a changed file.'
+      t('Imports a changed file.')
     );
     const aff = graph.edges.filter((e) => e.from === n.path).flatMap((e) => (e.affected ?? []).map((a) => ({ ...a, file: e.to })));
     const deleted = graph.edges.find((e) => e.from === n.path && e.targetDeleted);
     consequence =
       n.state === 'broken' ? (
         <span className="tone-bad">
-          Will break:{' '}
+          {t('Will break:')}{' '}
           {deleted
-            ? `imports ${nameOf(deleted.to)}, which was deleted.`
+            ? t('imports {file}, which was deleted.', { file: nameOf(deleted.to) })
             : `${aff
                 .filter((a) => a.change === 'removed')
-                .map((a) => `${a.symbol} was removed from ${nameOf(a.file)}`)
+                .map((a) => t('{symbol} was removed from {file}', { symbol: a.symbol, file: nameOf(a.file) }))
                 .join('; ')}.`}
         </span>
       ) : n.state === 'attention' ? (
-        <span className="tone-warn">May break or change behaviour: {aff.map((a) => `${a.symbol} ${a.change === 'removed' ? 'was removed' : 'changed signature'}`).join('; ')}. Check the uses below.</span>
+        <span className="tone-warn">
+          {t('May break or change behaviour: {list}. Check the uses below.', {
+            list: aff.map((a) => (a.change === 'removed' ? t('{symbol} was removed', { symbol: a.symbol }) : t('{symbol} changed signature', { symbol: a.symbol }))).join('; '),
+          })}
+        </span>
       ) : n.distance > 1 ? (
-        <span className="tone-ok">Indirect impact: no broken contract along the path. It would only be affected by a change in internal behaviour.</span>
+        <span className="tone-ok">{t('Indirect impact: no broken contract along the path. It would only be affected by a change in internal behaviour.')}</span>
       ) : (
-        <span className="tone-ok">Nothing confirmed: it uses no symbol whose contract changed. Internal behaviour changes do not show up in static analysis; a test will confirm.</span>
+        <span className="tone-ok">{t('Nothing confirmed: it uses no symbol whose contract changed. Internal behaviour changes do not show up in static analysis; a test will confirm.')}</span>
       );
   }
 
@@ -1296,13 +1325,13 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
       </header>
 
       <dl className="mm-dl">
-        <Row label="Type">
-          {CATEGORY[cat].meaning}
-          {n.isTest && cat !== 'test' ? ' · test' : ''}
+        <Row label={t('Type')}>
+          {CATEGORY()[cat].meaning}
+          {n.isTest && cat !== 'test' ? ` · ${t('test')}` : ''}
         </Row>
-        <Row label="Relation to the change">{relation}</Row>
+        <Row label={t('Relation to the change')}>{relation}</Row>
         {involved.length ? (
-          <Row label="Functions and interfaces involved">
+          <Row label={t('Functions and interfaces involved')}>
             <span className="mm-chips">
               {involved.map((s) => (
                 <code key={s}>{s === 'default' ? 'export default' : s}</code>
@@ -1310,9 +1339,9 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
             </span>
           </Row>
         ) : null}
-        <Row label="Why it is related">{reason}</Row>
+        <Row label={t('Why it is related')}>{reason}</Row>
         {n.via && n.via.length > 2 ? (
-          <Row label="Dependency path">
+          <Row label={t('Dependency path')}>
             <span className="mm-chain">
               {n.via.map((p, i) => (
                 <span key={p}>
@@ -1325,20 +1354,20 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
             </span>
           </Row>
         ) : null}
-        <Row label="What can happen">{consequence}</Row>
+        <Row label={t('What can happen')}>{consequence}</Row>
         {risks.length ? (
-          <Row label="Risks in this file">
+          <Row label={t('Risks in this file')}>
             <ul className="mm-aff">
               {risks.slice(0, 3).map((r) => (
                 <li key={r.id} className={r.severity === 'critical' || r.severity === 'high' ? 'tone-bad' : 'tone-warn'}>
-                  {r.title}
+                  {riskTitle(r)}
                 </li>
               ))}
             </ul>
           </Row>
         ) : null}
         {evidenceEdge ? (
-          <Row label="Evidence in code">
+          <Row label={t('Evidence in code')}>
             <Evidence file={evidenceEdge.from} edge={evidenceEdge} onOpen={openEditor} />
           </Row>
         ) : null}
@@ -1347,21 +1376,21 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
       <div className="mm-actions">
         {change && change.status !== 'deleted' ? (
           <button type="button" className="btn btn-sm btn-primary" onClick={() => onOpenDiff(change.path)}>
-            <FileDiff size={14} /> View diff
+            <FileDiff size={14} /> {t('View diff')}
           </button>
         ) : null}
         {!isPackage && change?.status !== 'deleted' ? (
           <button type="button" className={`btn btn-sm${change ? '' : ' btn-primary'}`} onClick={() => openEditor(n.path, evidenceEdge?.from === n.path ? evidenceEdge.line : undefined)}>
-            <ExternalLink size={14} /> Open in editor
+            <ExternalLink size={14} /> {t('Open in editor')}
           </button>
         ) : null}
         <button type="button" className="btn btn-sm btn-ghost" onClick={onCentre}>
-          <Crosshair size={14} /> Center
+          <Crosshair size={14} /> {t('Center')}
         </button>
         {branch ? (
           <button type="button" className="btn btn-sm btn-ghost" onClick={branch.toggle}>
             {branch.collapsed ? <ChevronsUpDown size={14} /> : <ChevronsDownUp size={14} />}
-            {branch.collapsed ? 'Expand branch' : 'Collapse branch'}
+            {branch.collapsed ? t('Expand branch') : t('Collapse branch')}
           </button>
         ) : null}
       </div>

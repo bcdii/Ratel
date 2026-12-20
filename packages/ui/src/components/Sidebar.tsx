@@ -1,5 +1,6 @@
 import { Activity, Boxes, ChevronsUpDown, FileDiff, FolderGit2, GitBranch, HardDrive, History, Network, Settings2, TriangleExclamationPoint, type IconComponent } from '../icons';
 import type { ProjectSummary, SessionListItem } from '../api';
+import { perLocale, t } from '../i18n';
 
 export type Selection = { kind: 'live' } | { kind: 'session'; id: string };
 export type View = 'monitor' | 'changes' | 'map' | 'architecture' | 'risks' | 'history' | 'settings';
@@ -15,14 +16,14 @@ interface Props {
   onOpenProject(): void;
 }
 
-const NAV: { id: View; label: string; icon: IconComponent }[] = [
-  { id: 'monitor', label: 'Monitor', icon: Activity },
-  { id: 'map', label: 'Impact map', icon: Network },
-  { id: 'architecture', label: 'Architecture', icon: Boxes },
-  { id: 'changes', label: 'Changes', icon: FileDiff },
-  { id: 'risks', label: 'Risks', icon: TriangleExclamationPoint },
-  { id: 'history', label: 'History', icon: History },
-];
+const NAV = perLocale<{ id: View; label: string; icon: IconComponent }[]>(() => [
+  { id: 'monitor', label: t('Monitor'), icon: Activity },
+  { id: 'map', label: t('Impact map'), icon: Network },
+  { id: 'architecture', label: t('Architecture'), icon: Boxes },
+  { id: 'changes', label: t('Changes'), icon: FileDiff },
+  { id: 'risks', label: t('Risks'), icon: TriangleExclamationPoint },
+  { id: 'history', label: t('History'), icon: History },
+]);
 
 export function Sidebar({ project, view, sessions, selected, counts, onView, onSelect, onOpenProject }: Props) {
   const active = sessions.filter((s) => !s.endedAt);
@@ -32,23 +33,23 @@ export function Sidebar({ project, view, sessions, selected, counts, onView, onS
         <img src="/favicon.svg" alt="" width={26} height={26} />
         <div>
           <div className="side-name">Ratel</div>
-          <div className="side-tag">Stay on top of what your changes affect</div>
+          <div className="side-tag">{t('Stay on top of what your changes affect')}</div>
         </div>
       </div>
 
-      <button type="button" className="side-project" onClick={onOpenProject} title={`${project.root}\nSwitch project`}>
+      <button type="button" className="side-project" onClick={onOpenProject} title={`${project.root}\n${t('Switch project')}`}>
         <FolderGit2 size={16} />
         <span className="sp-text">
           <span className="sp-name">{project.name}</span>
           <span className="sp-meta">
-            <GitBranch size={11} /> {project.branch ?? 'detached'}
+            <GitBranch size={11} /> {project.branch ?? t('detached')}
           </span>
         </span>
         <ChevronsUpDown size={14} className="t3" />
       </button>
 
-      <nav className="side-menu" aria-label="Navigation">
-        {NAV.map((n) => (
+      <nav className="side-menu" aria-label={t('Navigation')}>
+        {NAV().map((n) => (
           <button key={n.id} type="button" className={`sm-item${view === n.id ? ' active' : ''}`} onClick={() => onView(n.id)} aria-current={view === n.id ? 'page' : undefined}>
             <n.icon size={17} />
             <span>{n.label}</span>
@@ -58,7 +59,7 @@ export function Sidebar({ project, view, sessions, selected, counts, onView, onS
 
         {active.length ? (
           <div className="sm-group">
-            <div className="sm-label">Active sessions</div>
+            <div className="sm-label">{t('Active sessions')}</div>
             {active.map((s) => (
               <button
                 key={s.id}
@@ -71,7 +72,7 @@ export function Sidebar({ project, view, sessions, selected, counts, onView, onS
                 title={s.intent?.request}
               >
                 <span className="live-dot" />
-                <span className="sm-session-t">{s.intent?.request || 'Session without a request'}</span>
+                <span className="sm-session-t">{s.intent?.request || t('Session without a request')}</span>
               </button>
             ))}
           </div>
@@ -80,11 +81,11 @@ export function Sidebar({ project, view, sessions, selected, counts, onView, onS
         <div className="sm-sep" />
         <button type="button" className="sm-item" onClick={onOpenProject}>
           <FolderGit2 size={17} />
-          <span>Projects</span>
+          <span>{t('Projects')}</span>
         </button>
         <button type="button" className={`sm-item${view === 'settings' ? ' active' : ''}`} onClick={() => onView('settings')}>
           <Settings2 size={17} />
-          <span>Settings</span>
+          <span>{t('Settings')}</span>
         </button>
       </nav>
 
@@ -92,18 +93,18 @@ export function Sidebar({ project, view, sessions, selected, counts, onView, onS
         <div className="sf-card">
           <div className="sf-row">
             <span className="live-dot" />
-            <strong>Monitoring on</strong>
+            <strong>{t('Monitoring on')}</strong>
           </div>
-          <div className="sf-sub">Saved files are analysed within seconds.</div>
+          <div className="sf-sub">{t('Saved files are analysed within seconds.')}</div>
         </div>
         <div className="sf-card">
           <div className="sf-row">
             <HardDrive size={14} className="sf-ok" />
-            <strong>100% local</strong>
+            <strong>{t('100% local')}</strong>
           </div>
-          <div className="sf-sub">Your code never leaves this computer. No external servers.</div>
+          <div className="sf-sub">{t('Your code never leaves this computer. No external servers.')}</div>
         </div>
-        <div className="sf-meta">Open source · MIT · v0.1.0</div>
+        <div className="sf-meta">{t('Open source')} · MIT · v0.1.0</div>
       </div>
     </aside>
   );

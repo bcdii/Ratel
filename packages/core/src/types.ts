@@ -171,6 +171,8 @@ export interface Risk {
   description: string;
   files: string[];
   evidence: Evidence[];
+  /** The values the title and description are built from, so an interface can word them in another language. */
+  params?: Record<string, string | number>;
 }
 
 export interface ChangeIntent {

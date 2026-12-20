@@ -2,6 +2,7 @@ import { ArrowUp, ChevronRight, Folder, FolderGit2, FolderOpen, House, LoaderCir
 import { useEffect, useRef, useState } from 'react';
 import { api, type DirectoryListing, type RecentProject } from '../api';
 import { examplePath, relativeTime, segments } from '../format';
+import { t } from '../i18n';
 
 interface Props {
   currentRoot: string | undefined;
@@ -66,11 +67,11 @@ export function OpenProject({ currentRoot, onClose, onOpened, embedded = false }
       >
         <header className="dialog-head">
           <div>
-            <h2 id="open-title">Open project</h2>
-            <div className="desc">Choose the folder of a git repository for Ratel to follow.</div>
+            <h2 id="open-title">{t('Open project')}</h2>
+            <div className="desc">{t('Choose the folder of a git repository for Ratel to follow.')}</div>
           </div>
           {embedded ? null : (
-            <button type="button" className="btn btn-ghost btn-icon" onClick={onClose} aria-label="Close" disabled={!!busy}>
+            <button type="button" className="btn btn-ghost btn-icon" onClick={onClose} aria-label={t('Close')} disabled={!!busy}>
               <X size={16} />
             </button>
           )}
@@ -87,9 +88,9 @@ export function OpenProject({ currentRoot, onClose, onOpened, embedded = false }
           <div className="open-primary">
             <button type="button" className="btn btn-primary" onClick={() => void open('pick', api.pickProject)} disabled={!!busy}>
               {busy === 'pick' ? <LoaderCircle size={15} className="spin" /> : <FolderOpen size={15} />}
-              {busy === 'pick' ? 'Waiting for selection…' : 'Choose folder…'}
+              {busy === 'pick' ? t('Waiting for selection…') : t('Choose folder…')}
             </button>
-            <span className="t3 sm">Opens the system folder picker.</span>
+            <span className="t3 sm">{t('Opens the system folder picker.')}</span>
           </div>
 
           <form
@@ -105,16 +106,16 @@ export function OpenProject({ currentRoot, onClose, onOpened, embedded = false }
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               spellCheck={false}
-              aria-label="Folder path"
+              aria-label={t('Folder path')}
             />
             <button type="submit" className="btn" disabled={!typed.trim() || !!busy}>
-              Open
+              {t('Open')}
             </button>
           </form>
 
           {recent.length ? (
             <section>
-              <div className="dialog-label">Recent</div>
+              <div className="dialog-label">{t('Recent')}</div>
               <ul className="pick-list">
                 {recent.map((r) => {
                   const current = r.root === currentRoot;
@@ -126,7 +127,7 @@ export function OpenProject({ currentRoot, onClose, onOpened, embedded = false }
                           <span className="pick-name">{r.name}</span>
                           <span className="pick-path">{r.root}</span>
                         </span>
-                        {current ? <span className="chip chip-ok">open</span> : <span className="t3 xs">{relativeTime(r.openedAt)}</span>}
+                        {current ? <span className="chip chip-ok">{t('open')}</span> : <span className="t3 xs">{relativeTime(r.openedAt)}</span>}
                       </button>
                     </li>
                   );
@@ -136,16 +137,16 @@ export function OpenProject({ currentRoot, onClose, onOpened, embedded = false }
           ) : null}
 
           <section>
-            <div className="dialog-label">Browse</div>
+            <div className="dialog-label">{t('Browse')}</div>
             <div className="browser">
               <div className="browser-bar">
-                <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => listing?.parent && void browse(listing.parent)} disabled={!listing?.parent} aria-label="Parent folder">
+                <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => listing?.parent && void browse(listing.parent)} disabled={!listing?.parent} aria-label={t('Parent folder')}>
                   <ArrowUp size={15} />
                 </button>
-                <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => listing && void browse(listing.home)} aria-label="Home folder">
+                <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => listing && void browse(listing.home)} aria-label={t('Home folder')}>
                   <House size={15} />
                 </button>
-                <nav className="crumbs-path" aria-label="Path" ref={crumbsRef}>
+                <nav className="crumbs-path" aria-label={t('Path')} ref={crumbsRef}>
                   {listing
                     ? segments(listing.path).map((s, i, all) => (
                         <span key={s.path} className="crumb">
@@ -159,7 +160,7 @@ export function OpenProject({ currentRoot, onClose, onOpened, embedded = false }
                 </nav>
               </div>
               <ul className="browser-list">
-                {listing && !listing.entries.length ? <li className="t3 sm browser-empty">No subfolders.</li> : null}
+                {listing && !listing.entries.length ? <li className="t3 sm browser-empty">{t('No subfolders.')}</li> : null}
                 {listing?.entries.map((d) => (
                   <li key={d.path}>
                     <div className="browser-row">
@@ -170,7 +171,7 @@ export function OpenProject({ currentRoot, onClose, onOpened, embedded = false }
                       </button>
                       {d.isGitRepo ? (
                         <button type="button" className="btn btn-sm" onClick={() => void open(d.path, () => api.openProject(d.path))} disabled={!!busy}>
-                          Open
+                          {t('Open')}
                         </button>
                       ) : null}
                     </div>
@@ -183,7 +184,7 @@ export function OpenProject({ currentRoot, onClose, onOpened, embedded = false }
                     {listing.path}
                   </span>
                   <button type="button" className="btn btn-primary btn-sm" onClick={() => void open(listing.path, () => api.openProject(listing.path))} disabled={!!busy}>
-                    Open this folder
+                    {t('Open this folder')}
                   </button>
                 </div>
               ) : null}

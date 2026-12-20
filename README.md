@@ -52,6 +52,8 @@ npx @ratel/cli analyze .   # the same analysis in the terminal
 
 Change a few files, or let your AI agent do it, and watch the analysis update as you save.
 
+The interface speaks **English, Portuguese and Spanish**: it follows your browser language, and **Settings › Language** switches it. The CLI and the MCP server stay in English.
+
 ## Install
 
 Ratel runs on **macOS, Windows and Linux**. Pick whichever fits how you work:

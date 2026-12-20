@@ -1,6 +1,7 @@
 import { CornerDownRight, FileCode, Network } from '../icons';
 import type { AnalysisReport } from '../api';
 import { Empty, Path } from './common';
+import { plural, t } from '../i18n';
 
 interface TreeNode {
   path: string;
@@ -34,7 +35,7 @@ function Branch({ node, depth }: { node: TreeNode; depth: number }) {
           <div className="tree-node">
             <CornerDownRight size={14} />
             <Path path={k.path} />
-            <span className="t3">{depth === 0 ? 'imports directly' : `level ${depth + 1}`}</span>
+            <span className="t3">{depth === 0 ? t('imports directly') : t('level {n}', { n: depth + 1 })}</span>
           </div>
           {k.children.size ? <Branch node={k} depth={depth + 1} /> : null}
         </li>
@@ -44,7 +45,7 @@ function Branch({ node, depth }: { node: TreeNode; depth: number }) {
 }
 
 export function Dependencies({ report, onOpenFile }: { report: AnalysisReport; onOpenFile(file: string): void }) {
-  if (!report.changes.length) return <Empty icon={Network} title="No changes" />;
+  if (!report.changes.length) return <Empty icon={Network} title={t('No changes')} />;
 
   const roots = new Map<string, TreeNode>();
   for (const f of [...report.impact.direct, ...report.impact.transitive]) {
@@ -62,8 +63,8 @@ export function Dependencies({ report, onOpenFile }: { report: AnalysisReport; o
 
   if (!roots.size) {
     return (
-      <Empty icon={Network} title="No impact beyond the changes">
-        No unchanged file imports the modified files.
+      <Empty icon={Network} title={t('No impact beyond the changes')}>
+        {t('No unchanged file imports the modified files.')}
       </Empty>
     );
   }
@@ -71,7 +72,7 @@ export function Dependencies({ report, onOpenFile }: { report: AnalysisReport; o
   return (
     <>
       <p className="t2" style={{ margin: '0 0 16px', maxWidth: 760 }}>
-        Files that were not changed but import a changed file, directly or indirectly. This is how a change spreads.
+        {t('Files that were not changed but import a changed file, directly or indirectly. This is how a change spreads.')}
       </p>
       {[...roots.values()]
         .sort((a, b) => count(b) - count(a))
@@ -89,10 +90,10 @@ export function Dependencies({ report, onOpenFile }: { report: AnalysisReport; o
                   ) : (
                     <Path path={root.path} />
                   )}
-                  {contracts ? <span className="chip chip-warn">{contracts} contract{contracts === 1 ? '' : 's'} changed</span> : null}
+                  {contracts ? <span className="chip chip-warn">{plural(contracts, '{n} contract changed', '{n} contracts changed')}</span> : null}
                 </span>
                 <span className="t2 sm" style={{ whiteSpace: 'nowrap' }}>
-                  {count(root)} affected
+                  {t('{n} affected', { n: count(root) })}
                 </span>
               </header>
               <div className="card-body">
@@ -105,8 +106,8 @@ export function Dependencies({ report, onOpenFile }: { report: AnalysisReport; o
         <section className="card">
           <header className="card-head">
             <div>
-              <h2>No unchanged dependents</h2>
-              <div className="desc">May be imported by other files in this same change</div>
+              <h2>{t('No unchanged dependents')}</h2>
+              <div className="desc">{t('May be imported by other files in this same change')}</div>
             </div>
           </header>
           <div className="card-body" style={{ display: 'grid', gap: 8 }}>

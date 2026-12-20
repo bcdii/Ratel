@@ -9,6 +9,7 @@ import { promises as fs, existsSync, statSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { startUiServer, type UiServer } from '@ratel/server';
+import { stringsFor, type Strings } from './strings.js';
 
 const APP_NAME = 'Ratel';
 const configDir = process.env.RATEL_CONFIG_DIR ?? path.join(os.homedir(), '.ratel');
@@ -17,6 +18,8 @@ const windowStateFile = path.join(configDir, 'desktop-window.json');
 let server: UiServer | undefined;
 let win: BrowserWindow | undefined;
 let quitting = false;
+/** Set once the app is ready: the system language is known only then. */
+let S: Strings = stringsFor('en');
 
 app.setName(APP_NAME);
 
@@ -51,8 +54,8 @@ function folderFromArgs(args: string[]): string | undefined {
 
 async function pickFolder(): Promise<string | null> {
   const options = {
-    title: 'Open project',
-    message: 'Select the folder of a git repository for Ratel to follow',
+    title: S.openProjectTitle,
+    message: S.openProjectMessage,
     buttonLabel: 'Open',
     properties: ['openDirectory', 'createDirectory'] as Array<'openDirectory' | 'createDirectory'>,
   };
@@ -65,11 +68,12 @@ async function openProject(folder: string): Promise<void> {
   try {
     await server.openProject(folder);
   } catch (e) {
-    dialog.showErrorBox('Could not open the project', e instanceof Error ? e.message : String(e));
+    dialog.showErrorBox(S.openProjectError, e instanceof Error ? e.message : String(e));
   }
 }
 
 async function start(): Promise<void> {
+  S = stringsFor(app.getPreferredSystemLanguages()[0] ?? app.getLocale());
   // macOS ignores BrowserWindow's icon. A packaged app gets its Dock icon from the bundle,
   // but `npm run desktop` runs inside Electron.app, which would show Electron's own icon.
   const dockIcon = path.join(app.getAppPath(), 'build', 'icon.png');
@@ -81,7 +85,7 @@ async function start(): Promise<void> {
   } catch (e) {
     // e.g. the folder is not a git repository: start empty and let the interface ask.
     server = await startUiServer({ port: 0, pickFolder });
-    if (folder) dialog.showErrorBox('Could not open the project', e instanceof Error ? e.message : String(e));
+    if (folder) dialog.showErrorBox(S.openProjectError, e instanceof Error ? e.message : String(e));
   }
   buildMenu();
   await createWindow();
@@ -187,10 +191,10 @@ function buildMenu(): void {
   const template: MenuItemConstructorOptions[] = [
     ...(isMac ? [{ role: 'appMenu' as const }] : []),
     {
-      label: 'File',
+      label: S.file,
       submenu: [
         {
-          label: 'Open Project…',
+          label: S.openProject,
           accelerator: 'CmdOrCtrl+O',
           click: async () => {
             const folder = await pickFolder();
@@ -198,37 +202,37 @@ function buildMenu(): void {
           },
         },
         {
-          label: 'Open in Browser',
+          label: S.openInBrowser,
           accelerator: 'CmdOrCtrl+Shift+B',
           click: () => server && void shell.openExternal(server.url),
         },
         { type: 'separator' },
-        isMac ? { role: 'close', label: 'Close Window' } : { role: 'quit', label: 'Quit' },
+        isMac ? { role: 'close', label: S.closeWindow } : { role: 'quit', label: S.quit },
       ],
     },
-    { role: 'editMenu', label: 'Edit' },
+    { role: 'editMenu', label: S.edit },
     {
-      label: 'View',
+      label: S.view,
       submenu: [
-        { role: 'reload', label: 'Reload' },
-        { role: 'forceReload', label: 'Force Reload' },
-        { role: 'toggleDevTools', label: 'Developer Tools' },
+        { role: 'reload', label: S.reload },
+        { role: 'forceReload', label: S.forceReload },
+        { role: 'toggleDevTools', label: S.devTools },
         { type: 'separator' },
-        { role: 'resetZoom', label: 'Actual Size' },
-        { role: 'zoomIn', label: 'Zoom In' },
-        { role: 'zoomOut', label: 'Zoom Out' },
+        { role: 'resetZoom', label: S.actualSize },
+        { role: 'zoomIn', label: S.zoomIn },
+        { role: 'zoomOut', label: S.zoomOut },
         { type: 'separator' },
-        { role: 'togglefullscreen', label: 'Full Screen' },
+        { role: 'togglefullscreen', label: S.fullScreen },
       ],
     },
-    { role: 'windowMenu', label: 'Window' },
+    { role: 'windowMenu', label: S.window },
     {
       role: 'help',
-      label: 'Help',
+      label: S.help,
       submenu: [
         {
-          label: 'Local Server Address',
-          click: () => server && void dialog.showMessageBox({ message: 'Ratel runs only on this computer.', detail: `Interface served at ${server.url}` }),
+          label: S.serverAddress,
+          click: () => server && void dialog.showMessageBox({ message: S.localOnly, detail: S.servedAt.replace('{url}', server.url) }),
         },
       ],
     },

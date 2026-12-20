@@ -2,6 +2,7 @@ import { ArrowRight } from '../icons';
 import type { AnalysisReport, ChangedFile, Risk } from '../api';
 import { baseName, dirName, relativeTime, STATUS_LABEL, STATUS_TITLE } from '../format';
 import { SeverityIcon } from './common';
+import { t } from '../i18n';
 
 /** Most recently modified first; deleted files (no mtime) last, then by path. */
 export function byRecency(changes: ChangedFile[]): ChangedFile[] {
@@ -26,10 +27,10 @@ export function ChangedFilesList({ report, onOpen, onOpenAll }: { report: Analys
     <section className="card files-card">
       <header className="card-head">
         <h2>
-          Changed files <span className="count-inline">{n}</span>
+          {t('Changed files')} <span className="count-inline">{n}</span>
         </h2>
         <button type="button" className="btn btn-ghost btn-sm" onClick={onOpenAll}>
-          View diff <ArrowRight size={14} />
+          {t('View diff')} <ArrowRight size={14} />
         </button>
       </header>
       <ul className="files-list">
@@ -39,26 +40,26 @@ export function ChangedFilesList({ report, onOpen, onOpenAll }: { report: Analys
           const recent = c.modifiedAt ? now - new Date(c.modifiedAt).getTime() < RECENT_MS : false;
           return (
             <li key={`${c.path}@${c.modifiedAt ?? ''}`} className={recent ? 'row-recent' : undefined}>
-              <button type="button" className="file-line" onClick={() => onOpen(c.path)} title={`${STATUS_TITLE[c.status]}: ${c.path}`}>
+              <button type="button" className="file-line" onClick={() => onOpen(c.path)} title={`${STATUS_TITLE()[c.status]}: ${c.path}`}>
                 <span className={`fl-status letter-${c.status}`}>{STATUS_LABEL[c.status]}</span>
                 <span className="fl-name">
                   <span className="base">{baseName(c.path)}</span>
                   <span className="dir">{dirName(c.path)}</span>
                 </span>
                 <span className="fl-flags">
-                  {outOfScope ? <span className="chip chip-warn">out of scope</span> : null}
+                  {outOfScope ? <span className="chip chip-warn">{t('out of scope')}</span> : null}
                   {risk && risk.severity !== 'low' ? <SeverityIcon severity={risk.severity} size={15} /> : null}
                 </span>
                 <span className="fl-lines">
                   {c.binary ? (
-                    <span className="t3">binary</span>
+                    <span className="t3">{t('binary')}</span>
                   ) : (
                     <>
                       <span className="add">+{c.additions}</span> <span className="del">−{c.deletions}</span>
                     </>
                   )}
                 </span>
-                <span className="fl-time">{c.modifiedAt ? relativeTime(c.modifiedAt, now) : c.status === 'deleted' ? 'deleted' : ''}</span>
+                <span className="fl-time">{c.modifiedAt ? relativeTime(c.modifiedAt, now) : c.status === 'deleted' ? t('deleted') : ''}</span>
               </button>
             </li>
           );

@@ -1,18 +1,20 @@
 import type { Severity } from './api';
+import { intlLocale, perLocale, t } from './i18n';
 
-const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+const rtf = perLocale(() => new Intl.RelativeTimeFormat(intlLocale(), { numeric: 'auto' }));
 
 export function relativeTime(iso: string, now = Date.now()): string {
   const diff = (new Date(iso).getTime() - now) / 1000;
   const abs = Math.abs(diff);
-  if (abs < 45) return 'just now';
-  if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute');
-  if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour');
-  return rtf.format(Math.round(diff / 86400), 'day');
+  const rtf_ = rtf();
+  if (abs < 45) return t('just now');
+  if (abs < 3600) return rtf_.format(Math.round(diff / 60), 'minute');
+  if (abs < 86400) return rtf_.format(Math.round(diff / 3600), 'hour');
+  return rtf_.format(Math.round(diff / 86400), 'day');
 }
 
 export function dateTime(iso: string): string {
-  return new Date(iso).toLocaleString('en', { dateStyle: 'short', timeStyle: 'medium' });
+  return new Date(iso).toLocaleString(intlLocale(), { dateStyle: 'short', timeStyle: 'medium' });
 }
 
 export function duration(fromIso: string, toIso?: string): string {
@@ -23,13 +25,13 @@ export function duration(fromIso: string, toIso?: string): string {
   return `${Math.floor(min / 60)}h ${min % 60}min`;
 }
 
-export const SEVERITY_LABEL: Record<Severity, string> = {
-  critical: 'Critical',
-  high: 'High',
-  medium: 'Medium',
-  low: 'Low',
-  info: 'Info',
-};
+export const SEVERITY_LABEL = perLocale<Record<Severity, string>>(() => ({
+  critical: t('Critical'),
+  high: t('High'),
+  medium: t('Medium'),
+  low: t('Low'),
+  info: t('Info'),
+}));
 
 export const SEVERITIES: Severity[] = ['critical', 'high', 'medium', 'low', 'info'];
 
@@ -42,24 +44,24 @@ export const STATUS_LABEL: Record<string, string> = {
   'type-changed': 'T',
 };
 
-export const STATUS_TITLE: Record<string, string> = {
-  added: 'Added',
-  modified: 'Modified',
-  deleted: 'Deleted',
-  renamed: 'Renamed',
-  copied: 'Copied',
-  'type-changed': 'Type changed',
-};
+export const STATUS_TITLE = perLocale<Record<string, string>>(() => ({
+  added: t('Added'),
+  modified: t('Modified'),
+  deleted: t('Deleted'),
+  renamed: t('Renamed'),
+  copied: t('Copied'),
+  'type-changed': t('Type changed'),
+}));
 
-export const SCOPE_LABEL: Record<string, string> = {
-  'in-scope': 'in scope',
-  related: 'related',
-  unrelated: 'out of scope?',
-  undetermined: 'undetermined',
-};
+export const SCOPE_LABEL = perLocale<Record<string, string>>(() => ({
+  'in-scope': t('in scope'),
+  related: t('related'),
+  unrelated: t('out of scope?'),
+  undetermined: t('undetermined'),
+}));
 
 export function shortSha(sha: string | null | undefined): string {
-  return sha ? sha.slice(0, 8) : 'no commits';
+  return sha ? sha.slice(0, 8) : t('no commits');
 }
 
 export function baseName(p: string): string {

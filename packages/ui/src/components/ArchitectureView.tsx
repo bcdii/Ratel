@@ -5,6 +5,7 @@ import { baseName } from '../format';
 import { LayerArt } from './ArchArt';
 import { Empty } from './common';
 import { CATEGORY, type Category } from './ImpactMap';
+import { perLocale, plural, t, tr } from '../i18n';
 
 /* ═════════════ meaning ═════════════ */
 
@@ -13,32 +14,32 @@ type State = ImpactGraphNode['state'];
 /** Most urgent first: a module shows the worst state among its files. */
 const PRIORITY: State[] = ['broken', 'attention', 'changed', 'related', 'ok'];
 
-const STATE: Record<State, { label: string; plural: string; icon: IconComponent }> = {
-  changed: { label: 'Changed', plural: 'changed', icon: GitCommitHorizontal },
-  related: { label: 'Used', plural: 'used by the change', icon: Waypoints },
-  attention: { label: 'Attention', plural: 'potentially affected', icon: TriangleExclamationPoint },
-  broken: { label: 'Broken', plural: 'broken', icon: CircleX },
-  ok: { label: 'Intact', plural: 'intact dependents', icon: CircleCheck },
-};
+const STATE = perLocale<Record<State, { label: string; count: (n: number) => string; plural: string; icon: IconComponent }>>(() => ({
+  changed: { label: t('Changed'), count: (n) => plural(n, '{n} file changed', '{n} files changed'), plural: t('changed'), icon: GitCommitHorizontal },
+  related: { label: t('Used'), count: (n) => plural(n, '{n} file used', '{n} files used'), plural: t('used by the change'), icon: Waypoints },
+  attention: { label: t('Attention'), count: (n) => plural(n, '{n} needs attention', '{n} need attention'), plural: t('potentially affected'), icon: TriangleExclamationPoint },
+  broken: { label: t('Broken'), count: (n) => plural(n, '{n} file broken', '{n} files broken'), plural: t('broken'), icon: CircleX },
+  ok: { label: t('Intact'), count: (n) => plural(n, '{n} file intact', '{n} files intact'), plural: t('intact dependents'), icon: CircleCheck },
+}));
 
-const LEGEND: { state: State; text: string }[] = [
-  { state: 'changed', text: 'Changed in this change' },
-  { state: 'related', text: 'Used by what changed' },
-  { state: 'attention', text: 'Potential impact or outside the request' },
-  { state: 'broken', text: 'Confirmed breakage' },
-  { state: 'ok', text: 'Depends on the change and is still intact' },
-];
+const LEGEND = perLocale<{ state: State; text: string }[]>(() => [
+  { state: 'changed', text: t('Changed in this change') },
+  { state: 'related', text: t('Used by what changed') },
+  { state: 'attention', text: t('Potential impact or outside the request') },
+  { state: 'broken', text: t('Confirmed breakage') },
+  { state: 'ok', text: t('Depends on the change and is still intact') },
+]);
 
-const LANE: Record<Category, string> = {
-  ui: 'What the user sees: screens and components',
-  module: 'State, hooks, contexts and internal libraries',
-  server: 'Routes, APIs, handlers and infrastructure',
-  data: 'Models, repositories, schemas and data access',
-  code: 'Code whose path fits no layer',
-  package: 'Most used external dependencies',
-  config: 'Manifests, tsconfig, env and build',
-  test: 'Tests and what they exercise',
-};
+const LANE = perLocale<Record<Category, string>>(() => ({
+  ui: t('What the user sees: screens and components'),
+  module: t('State, hooks, contexts and internal libraries'),
+  server: t('Routes, APIs, handlers and infrastructure'),
+  data: t('Models, repositories, schemas and data access'),
+  code: t('Code whose path fits no layer'),
+  package: t('Most used external dependencies'),
+  config: t('Manifests, tsconfig, env and build'),
+  test: t('Tests and what they exercise'),
+}));
 
 const MAIN_LANES: Category[] = ['ui', 'module', 'server', 'data', 'code'];
 const SIDE_LANES: Category[] = ['config', 'test'];
@@ -47,7 +48,7 @@ const GENERIC = new Set(['src', 'lib', 'source', 'app', 'test', 'tests', '__test
 
 /** "packages/ui/src/components" -> components · ui ; "packages/core/src" -> core */
 function moduleTitle(m: ArchitectureModule): { name: string; scope?: string } {
-  if (m.dir === '.') return { name: 'project root' };
+  if (m.dir === '.') return { name: t('project root') };
   const parts = m.dir.split('/');
   const meaningful = parts.filter((p) => !GENERIC.has(p));
   const name = meaningful.at(-1) ?? parts.at(-1)!;
@@ -146,12 +147,12 @@ export function ArchitectureView({ report, onOpenFile }: Props) {
   const { status } = useMemo(() => (arch ? overlay(arch, report) : { status: new Map<string, ModuleStatus>() }), [arch, report]);
   const byId = useMemo(() => new Map((arch?.modules ?? []).map((m) => [m.id, m])), [arch]);
 
-  if (error) return <Empty icon={TriangleExclamationPoint} title="Could not build the architecture">{error}</Empty>;
-  if (!arch) return <Empty icon={LoaderCircle} title="Drawing the architecture…" />;
+  if (error) return <Empty icon={TriangleExclamationPoint} title={t('Could not build the architecture')}>{error}</Empty>;
+  if (!arch) return <Empty icon={LoaderCircle} title={t('Drawing the architecture…')} />;
   if (!arch.modules.length)
     return (
-      <Empty icon={Waypoints} title="Nothing to draw">
-        Ratel found no versioned source files in this project.
+      <Empty icon={Waypoints} title={t('Nothing to draw')}>
+        {t('Ratel found no versioned source files in this project.')}
       </Empty>
     );
 
@@ -164,11 +165,11 @@ export function ArchitectureView({ report, onOpenFile }: Props) {
 
   const card = (m: ArchitectureModule) => {
     const st = status.get(m.id);
-    const t = moduleTitle(m);
+    const mt = moduleTitle(m);
     const dim = focus && focus !== m.id && !arch.links.some((l) => (l.from === focus && l.to === m.id) || (l.to === focus && l.from === m.id));
     // With a change on screen, what it does not reach steps back.
     const quiet = hasChange && !st?.state && !focus;
-    const StateIcon = st?.state ? STATE[st.state].icon : undefined;
+    const StateIcon = st?.state ? STATE()[st.state].icon : undefined;
     return (
       <button
         key={m.id}
@@ -178,7 +179,7 @@ export function ArchitectureView({ report, onOpenFile }: Props) {
         onClick={() => setSelected(selected === m.id ? undefined : m.id)}
         onMouseEnter={() => setHovered(m.id)}
         onMouseLeave={() => setHovered(undefined)}
-        title={`${m.dir === '.' ? '/' : m.dir}\n${m.files.length} file(s)`}
+        title={`${m.dir === '.' ? '/' : m.dir}\n${plural(m.files.length, '{n} file', '{n} files')}`}
       >
         <span className="arch-stage">
           <LayerArt layer={m.layer} size={m.layer === 'config' || m.layer === 'test' ? 64 : 84} />
@@ -186,19 +187,19 @@ export function ArchitectureView({ report, onOpenFile }: Props) {
           {st?.state && StateIcon ? (
             <span className={`arch-badge s-${st.state}`}>
               <StateIcon size={11} />
-              {st.state === 'ok' ? STATE.ok.label : `${st.counts[st.state]} ${STATE[st.state].label.toLowerCase()}`}
+              {st.state === 'ok' ? STATE().ok.label : STATE()[st.state].count(st.counts[st.state] ?? 0)}
             </span>
           ) : null}
         </span>
-        <span className="arch-node-name">{t.name}</span>
-        <span className="arch-node-meta">{t.scope ?? (m.dir === '.' ? '/' : m.dir)}</span>
+        <span className="arch-node-name">{mt.name}</span>
+        <span className="arch-node-meta">{mt.scope ?? (m.dir === '.' ? '/' : m.dir)}</span>
       </button>
     );
   };
 
   const lane = (l: Category, side = false) => {
     const mods = lanes(l);
-    const Icon = CATEGORY[l].icon;
+    const Icon = CATEGORY()[l].icon;
     const hot = mods.some((m) => status.get(m.id)?.state);
     return (
       <section key={l} className={`arch-lane l-${l}${side ? ' arch-lane--side' : ''}${hot ? ' arch-lane--hot' : ''}${mods.length ? '' : ' arch-lane--empty'}`}>
@@ -206,8 +207,8 @@ export function ArchitectureView({ report, onOpenFile }: Props) {
           <span className={`arch-lane-icon l-${l}`}>
             <Icon size={14} />
           </span>
-          <span className="arch-lane-name">{CATEGORY[l].label}</span>
-          <span className="t3 xs arch-lane-desc">{LANE[l]}</span>
+          <span className="arch-lane-name">{CATEGORY()[l].label}</span>
+          <span className="t3 xs arch-lane-desc">{LANE()[l]}</span>
           <span className="t3 xs tnum">{mods.length || '—'}</span>
         </header>
         {mods.length ? <div className="arch-lane-body">{mods.map(card)}</div> : null}
@@ -223,38 +224,40 @@ export function ArchitectureView({ report, onOpenFile }: Props) {
           <div>
             {report?.intent?.request ? (
               <div className="arch-intent">
-                Request: <q>{report.intent.request}</q>
+                {t('Request:')} <q>{report.intent.request}</q>
               </div>
             ) : null}
             <div className="arch-headline">
               {hasChange ? (
                 <>
-                  The current change reaches <strong className="tnum">{touchedLayers.length}</strong> of{' '}
-                  <strong className="tnum">{new Set(arch.modules.map((m) => m.layer)).size}</strong> layers
+                  {tr('The current change reaches {n} of {total} layers', {
+                    n: <strong className="tnum">{touchedLayers.length}</strong>,
+                    total: <strong className="tnum">{new Set(arch.modules.map((m) => m.layer)).size}</strong>,
+                  })}
                   {touchedLayers.length ? ':' : '.'}
                   {touchedLayers.map((l) => (
                     <span key={l} className="arch-layer-chip">
-                      {CATEGORY[l].label}
+                      {CATEGORY()[l].label}
                     </span>
                   ))}
                 </>
               ) : (
-                <>No changes right now. This is the shape of the project, ready for the next change.</>
+                <>{t('No changes right now. This is the shape of the project, ready for the next change.')}</>
               )}
             </div>
           </div>
         </div>
         {hasChange ? (
           <div className="arch-stats">
-            {LEGEND.map((l) => l.state)
+            {LEGEND().map((l) => l.state)
               .filter((s) => s !== 'ok' || totals.ok)
               .map((s) => {
-                const I = STATE[s].icon;
+                const I = STATE()[s].icon;
                 return (
                   <div key={s} className={`arch-stat s-${s}${totals[s] ? '' : ' zero'}`}>
                     <I size={14} />
                     <strong className="tnum">{totals[s] ?? 0}</strong>
-                    <span>{STATE[s].plural}</span>
+                    <span>{STATE()[s].plural}</span>
                   </div>
                 );
               })}
@@ -263,14 +266,15 @@ export function ArchitectureView({ report, onOpenFile }: Props) {
       </section>
 
       <div className="arch-legend">
-        {LEGEND.map((l) => (
+        {LEGEND().map((l) => (
           <span key={l.state} className={`arch-legend-item s-${l.state}`}>
             <span className="arch-dot" />
             {l.text}
           </span>
         ))}
         <span className="arch-legend-note t3">
-          Layers inferred from file paths{arch.collapsed ? ` · ${arch.collapsed} folders merged into their parent` : ''}
+          {t('Layers inferred from file paths')}
+          {arch.collapsed ? ` · ${plural(arch.collapsed, '{n} folder merged into its parent', '{n} folders merged into their parent')}` : ''}
         </span>
       </div>
 
@@ -282,8 +286,8 @@ export function ArchitectureView({ report, onOpenFile }: Props) {
               <span className="arch-lane-icon l-package">
                 <Package size={14} />
               </span>
-              <span className="arch-lane-name">{CATEGORY.package.label}</span>
-              <span className="t3 xs arch-lane-desc">{LANE.package}</span>
+              <span className="arch-lane-name">{CATEGORY().package.label}</span>
+              <span className="t3 xs arch-lane-desc">{LANE().package}</span>
               <span className="t3 xs tnum">{arch.packages.length || '—'}</span>
             </header>
             <div className="arch-lane-body">
@@ -291,7 +295,7 @@ export function ArchitectureView({ report, onOpenFile }: Props) {
                 arch.packages.map((p) => {
                   const lit = !!focus && p.modules.includes(focus);
                   return (
-                    <span key={p.name} data-arch={`pkg:${p.name}`} className={`arch-pkg l-package${lit ? ' lit' : ''}${focus && !lit ? ' dim' : ''}`} title={`Used by ${p.modules.length} module(s)`}>
+                    <span key={p.name} data-arch={`pkg:${p.name}`} className={`arch-pkg l-package${lit ? ' lit' : ''}${focus && !lit ? ' dim' : ''}`} title={plural(p.modules.length, 'Used by {n} module', 'Used by {n} modules')}>
                       <LayerArt layer="package" size={30} />
                       <span className="mono">{p.name}</span>
                       <span className="t3 tnum">{p.modules.length}</span>
@@ -299,7 +303,7 @@ export function ArchitectureView({ report, onOpenFile }: Props) {
                   );
                 })
               ) : (
-                <span className="t3 xs">No external packages imported.</span>
+                <span className="t3 xs">{t('No external packages imported.')}</span>
               )}
             </div>
           </section>
@@ -318,7 +322,7 @@ export function ArchitectureView({ report, onOpenFile }: Props) {
           onClose={() => setSelected(undefined)}
         />
       ) : (
-        <p className="t3 xs arch-tip">Hover a module to see what it talks to · click to see its files and dependencies.</p>
+        <p className="t3 xs arch-tip">{t('Hover a module to see what it talks to · click to see its files and dependencies.')}</p>
       )}
     </div>
   );
@@ -387,9 +391,9 @@ function Board({ arch, status, focus, selected, children }: { arch: Architecture
     <div className="arch-board" ref={ref}>
       <svg className="arch-links" width={size.w} height={size.h} aria-hidden="true">
         <defs>
-          {(['base', 'focus', ...PRIORITY] as const).map((t) => (
-            <marker key={t} id={`arch-arrow-${t}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M0,0 L8,4 L0,8 z" className={`arch-arrow t-${t}`} />
+          {(['base', 'focus', ...PRIORITY] as const).map((tone) => (
+            <marker key={tone} id={`arch-arrow-${tone}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M0,0 L8,4 L0,8 z" className={`arch-arrow t-${tone}`} />
             </marker>
           ))}
         </defs>
@@ -426,7 +430,7 @@ function Detail({
   const uses = arch.links.filter((l) => l.from === m.id).sort((a, b) => b.imports - a.imports);
   const usedBy = arch.links.filter((l) => l.to === m.id).sort((a, b) => b.imports - a.imports);
   const pkgs = arch.packages.filter((p) => p.modules.includes(m.id));
-  const t = moduleTitle(m);
+  const mt = moduleTitle(m);
   const files = [...m.files].sort((a, b) => {
     const sa = status?.files.get(a);
     const sb = status?.files.get(b);
@@ -442,21 +446,21 @@ function Detail({
         <ul>
           {list.map((l) => {
             const other = byId.get(l[pick])!;
-            const OI = CATEGORY[other.layer].icon;
+            const OI = CATEGORY()[other.layer].icon;
             return (
               <li key={other.id}>
                 <button type="button" onClick={() => onSelect(other.id)} title={other.dir}>
                   <OI size={13} className="t3" />
                   <span>{moduleTitle(other).name}</span>
-                  <span className="t3 xs">{CATEGORY[other.layer].label}</span>
-                  <span className="t3 xs tnum arch-imports">{l.imports} import{l.imports > 1 ? 's' : ''}</span>
+                  <span className="t3 xs">{CATEGORY()[other.layer].label}</span>
+                  <span className="t3 xs tnum arch-imports">{plural(l.imports, '{n} import', '{n} imports')}</span>
                 </button>
               </li>
             );
           })}
         </ul>
       ) : (
-        <p className="t3 xs">None.</p>
+        <p className="t3 xs">{t('None.')}</p>
       )}
     </div>
   );
@@ -468,30 +472,30 @@ function Detail({
           <span className={`arch-detail-art l-${m.layer}`}>
             <LayerArt layer={m.layer} size={40} />
           </span>
-          {t.name}
-          {t.scope ? <span className="arch-scope">{t.scope}</span> : null}
+          {mt.name}
+          {mt.scope ? <span className="arch-scope">{mt.scope}</span> : null}
           <span className="panel-path mono">{m.dir}</span>
         </h3>
-        <button type="button" className="btn btn-sm btn-ghost" onClick={onClose} aria-label="Close">
+        <button type="button" className="btn btn-sm btn-ghost" onClick={onClose} aria-label={t('Close')}>
           <X size={14} />
         </button>
       </header>
       <div className="arch-detail-body">
-        {linkList(uses, 'to', ArrowDownRight, 'Uses')}
-        {linkList(usedBy, 'from', ArrowUpRight, 'Used by')}
+        {linkList(uses, 'to', ArrowDownRight, t('Uses'))}
+        {linkList(usedBy, 'from', ArrowUpRight, t('Used by'))}
         <div className="arch-detail-col">
           <h4>
-            <FileDiff size={13} /> Files <span className="t3 tnum">{m.files.length}</span>
+            <FileDiff size={13} /> {t('Files')} <span className="t3 tnum">{m.files.length}</span>
           </h4>
           <ul className="arch-files">
             {files.map((f) => {
               const s = status?.files.get(f);
               return (
                 <li key={f}>
-                  <button type="button" className={s ? `s-${s}` : undefined} onClick={() => onOpenFile(f)} disabled={!changed.has(f)} title={changed.has(f) ? `${f}\nOpen the diff` : f}>
+                  <button type="button" className={s ? `s-${s}` : undefined} onClick={() => onOpenFile(f)} disabled={!changed.has(f)} title={changed.has(f) ? `${f}\n${t('Open the diff')}` : f}>
                     <span className="arch-dot" />
                     <span className="mono">{baseName(f)}</span>
-                    {s ? <span className="xs arch-file-state">{STATE[s].label}</span> : null}
+                    {s ? <span className="xs arch-file-state">{STATE()[s].label}</span> : null}
                   </button>
                 </li>
               );

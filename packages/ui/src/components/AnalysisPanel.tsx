@@ -3,8 +3,8 @@ import { useState } from 'react';
 import type { AnalysisReport } from '../api';
 import { baseName } from '../format';
 import { SeverityIcon } from './common';
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+import { plural, t, tr } from '../i18n';
+import { riskDescription, riskTitle } from '../risk-text';
 
 interface Props {
   report: AnalysisReport;
@@ -56,7 +56,7 @@ function RequestCard({ report, onOpenFile, onDeclareIntent, canDeclare }: Props)
     <section className="ap-card">
       <header className="ap-head">
         <ShieldCheck size={16} />
-        <h2>Analysis summary</h2>
+        <h2>{t('Analysis summary')}</h2>
       </header>
       <Verdict report={report} />
 
@@ -64,14 +64,14 @@ function RequestCard({ report, onOpenFile, onDeclareIntent, canDeclare }: Props)
         <>
           <div className="ap-block">
             <div className="ap-label">
-              <MessageSquareQuote size={13} /> What was requested?
+              <MessageSquareQuote size={13} /> {t('What was requested?')}
             </div>
             <blockquote className="ap-quote">{report.intent.request}</blockquote>
           </div>
 
           <div className="ap-block">
             <div className="ap-label">
-              <CircleCheck size={13} /> What was implemented?
+              <CircleCheck size={13} /> {t('What was implemented?')}
             </div>
             {done.length ? (
               <ul className="ap-files">
@@ -85,14 +85,14 @@ function RequestCard({ report, onOpenFile, onDeclareIntent, canDeclare }: Props)
                 ))}
               </ul>
             ) : (
-              <p className="ap-muted">No change related to the request so far.</p>
+              <p className="ap-muted">{t('No change related to the request so far.')}</p>
             )}
           </div>
 
           {goals.length ? (
             <div className="ap-block">
               <div className="ap-label">
-                <Target size={13} /> Goals
+                <Target size={13} /> {t('Goals')}
               </div>
               <ul className="ap-goals">
                 {goals.map((g) => {
@@ -102,7 +102,7 @@ function RequestCard({ report, onOpenFile, onDeclareIntent, canDeclare }: Props)
                       {touched ? <CircleCheck size={14} /> : <CircleDashed size={14} />}
                       <span>
                         {g}
-                        <span className="t3 xs"> · {touched ? 'has related changes' : 'no related change'}</span>
+                        <span className="t3 xs"> · {touched ? t('has related changes') : t('no related change')}</span>
                       </span>
                     </li>
                   );
@@ -113,7 +113,7 @@ function RequestCard({ report, onOpenFile, onDeclareIntent, canDeclare }: Props)
 
           <div className={`ap-block${outside.length ? ' ap-warn' : ''}`}>
             <div className="ap-label">
-              <TriangleExclamationPoint size={13} /> Out of scope
+              <TriangleExclamationPoint size={13} /> {t('Out of scope')}
             </div>
             {outside.length ? (
               <ul className="ap-files">
@@ -121,22 +121,22 @@ function RequestCard({ report, onOpenFile, onDeclareIntent, canDeclare }: Props)
                   <li key={s.file}>
                     <button type="button" onClick={() => onOpenFile(s.file)}>
                       <span className="mono">{baseName(s.file)}</span>
-                      <span className="t3 xs">unrelated to the request</span>
+                      <span className="t3 xs">{t('unrelated to the request')}</span>
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="ap-muted">Nothing out of scope.</p>
+              <p className="ap-muted">{t('Nothing out of scope.')}</p>
             )}
-            {unknown.length ? <p className="ap-muted xs">{plural(unknown.length, 'file could not be assessed', 'files could not be assessed')} (e.g. binaries, configuration).</p> : null}
+            {unknown.length ? <p className="ap-muted xs">{plural(unknown.length, '{n} file could not be assessed (e.g. binaries, configuration).', '{n} files could not be assessed (e.g. binaries, configuration).')}</p> : null}
           </div>
-          <p className="ap-foot">The comparison uses terms from the request and links in the code. It points out divergences; it does not measure how much of the request was done.</p>
+          <p className="ap-foot">{t('The comparison uses terms from the request and links in the code. It points out divergences; it does not measure how much of the request was done.')}</p>
         </>
       ) : (
         <div className="ap-block">
           <p className="ap-muted">
-            No request linked. Describe what the AI was asked to do to compare it with what actually changed and flag anything out of scope.
+            {t('No request linked. Describe what the AI was asked to do to compare it with what actually changed and flag anything out of scope.')}
           </p>
           {canDeclare ? (
             <form
@@ -149,13 +149,13 @@ function RequestCard({ report, onOpenFile, onDeclareIntent, canDeclare }: Props)
               <textarea
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="e.g. Add session validation to login"
+                placeholder={t('e.g. Add session validation to login')}
                 rows={3}
                 onKeyDown={(e) => e.key === 'Enter' && (e.metaKey || e.ctrlKey) && void submit()}
               />
               {error ? <div className="banner error">{error}</div> : null}
               <button type="submit" className="btn btn-primary btn-sm" disabled={!text.trim() || busy}>
-                {busy ? 'Starting…' : 'Compare with this request'}
+                {busy ? t('Starting…') : t('Compare with this request')}
               </button>
             </form>
           ) : null}
@@ -172,10 +172,10 @@ function Verdict({ report }: { report: AnalysisReport }) {
   const attention = report.graph?.nodes.some((n) => n.state === 'attention') || report.risks.some((r) => r.severity === 'medium');
   const outside = report.scope?.some((s) => s.verdict === 'unrelated');
   const [tone, title, sub] = broken || high
-    ? (['bad', 'Breakage or high risk found', broken ? 'A dependent uses something that was removed or changed.' : 'The changes include a high-severity risk.'] as const)
+    ? (['bad', t('Breakage or high risk found'), broken ? t('A dependent uses something that was removed or changed.') : t('The changes include a high-severity risk.')] as const)
     : attention || outside
-      ? (['warn', 'Review before approving', outside ? 'A change is unrelated to the request.' : 'Dependent code may be affected.'] as const)
-      : (['ok', 'Change looks as expected', 'No breakage or relevant risk found.'] as const);
+      ? (['warn', t('Review before approving'), outside ? t('A change is unrelated to the request.') : t('Dependent code may be affected.')] as const)
+      : (['ok', t('Change looks as expected'), t('No breakage or relevant risk found.')] as const);
   return (
     <div className={`ap-verdict ${tone}`}>
       {tone === 'ok' ? <CircleCheck size={18} /> : tone === 'warn' ? <TriangleExclamationPoint size={18} /> : <CircleX size={18} />}
@@ -193,7 +193,7 @@ function RisksCard({ report, onOpenFile, onOpenRisks }: Props) {
     <section className="ap-card">
       <header className="ap-head">
         <TriangleExclamationPoint size={16} />
-        <h2>Risks found</h2>
+        <h2>{t('Risks found')}</h2>
         {risks.length ? <span className="ap-count">{risks.length}</span> : null}
       </header>
       {risks.length ? (
@@ -204,11 +204,11 @@ function RisksCard({ report, onOpenFile, onOpenRisks }: Props) {
               <li key={r.id}>
                 <SeverityIcon severity={r.severity} size={15} />
                 <div className="ap-risk-body">
-                  <div className="ap-risk-title">{r.title}</div>
-                  <div className="ap-risk-desc">{r.description}</div>
+                  <div className="ap-risk-title">{riskTitle(r)}</div>
+                  <div className="ap-risk-desc">{riskDescription(r)}</div>
                   {ev?.file ? (
                     <button type="button" className="ap-link" onClick={() => onOpenFile(ev.file!, ev.line)}>
-                      View evidence <span className="mono">{baseName(ev.file)}{ev.line ? `:${ev.line}` : ''}</span>
+                      {t('View evidence')} <span className="mono">{baseName(ev.file)}{ev.line ? `:${ev.line}` : ''}</span>
                     </button>
                   ) : null}
                 </div>
@@ -218,12 +218,12 @@ function RisksCard({ report, onOpenFile, onOpenRisks }: Props) {
         </ul>
       ) : (
         <p className="ap-ok">
-          <CircleCheck size={15} /> No relevant risks.
+          <CircleCheck size={15} /> {t('No relevant risks.')}
         </p>
       )}
       {risks.length > 5 ? (
         <button type="button" className="ap-more" onClick={onOpenRisks}>
-          View all {risks.length} risks <ArrowRight size={13} />
+          {t('View all {n} risks', { n: risks.length })} <ArrowRight size={13} />
         </button>
       ) : null}
     </section>
@@ -244,29 +244,29 @@ function ImpactCard({ report, onSelectNode }: Props) {
   const why = (p: string) => {
     const e = g?.edges.find((x) => x.from === p && (x.affected?.length || x.targetDeleted));
     if (!e) return '';
-    if (e.targetDeleted) return `imports ${baseName(e.to)}, which was deleted`;
-    return `uses ${e.affected!.map((a) => a.symbol).join(', ')} from ${baseName(e.to)}`;
+    if (e.targetDeleted) return t('imports {file}, which was deleted', { file: baseName(e.to) });
+    return t('uses {symbols} from {file}', { symbols: e.affected!.map((a) => a.symbol).join(', '), file: baseName(e.to) });
   };
 
   return (
     <section className="ap-card">
       <header className="ap-head">
         <ShieldCheck size={16} />
-        <h2>System impact</h2>
-        <span className={`ap-tone ${highest}`}>{highest === 'bad' ? 'Likely breakage' : highest === 'warn' ? 'Attention' : 'Low'}</span>
+        <h2>{t('System impact')}</h2>
+        <span className={`ap-tone ${highest}`}>{highest === 'bad' ? t('Likely breakage') : highest === 'warn' ? t('Attention') : t('Low')}</span>
       </header>
       <div className="ap-nums">
         <div>
           <strong className="tnum">{related}</strong>
-          <span>{related === 1 ? 'related module' : 'related modules'}</span>
+          <span>{related === 1 ? t('related module') : t('related modules')}</span>
         </div>
         <div className={broken.length + attention.length ? 'warn' : ''}>
           <strong className="tnum">{broken.length + attention.length}</strong>
-          <span>{broken.length + attention.length === 1 ? 'possible regression' : 'possible regressions'}</span>
+          <span>{broken.length + attention.length === 1 ? t('possible regression') : t('possible regressions')}</span>
         </div>
         <div>
           <strong className="tnum">{tests.length}</strong>
-          <span>{tests.length === 1 ? 'related test' : 'related tests'}</span>
+          <span>{tests.length === 1 ? t('related test') : t('related tests')}</span>
         </div>
       </div>
       <ul className="ap-impact">
@@ -274,7 +274,7 @@ function ImpactCard({ report, onSelectNode }: Props) {
           <li key={n.path} className="bad">
             <CircleX size={15} />
             <button type="button" onClick={() => onSelectNode(n.path)}>
-              <strong>{baseName(n.path)}</strong> may break: {why(n.path)}
+              {tr('{file} may break: {why}', { file: <strong>{baseName(n.path)}</strong>, why: why(n.path) })}
             </button>
           </li>
         ))}
@@ -282,32 +282,32 @@ function ImpactCard({ report, onSelectNode }: Props) {
           <li key={n.path} className="warn">
             <TriangleExclamationPoint size={15} />
             <button type="button" onClick={() => onSelectNode(n.path)}>
-              <strong>{baseName(n.path)}</strong> {why(n.path)}, whose signature changed
+              {tr('{file} {why}, whose signature changed', { file: <strong>{baseName(n.path)}</strong>, why: why(n.path) })}
             </button>
           </li>
         ))}
-        {attention.length > 4 ? <li className="warn t2">+{attention.length - 4} more files need attention</li> : null}
+        {attention.length > 4 ? <li className="warn t2">{t('+{n} more files need attention', { n: attention.length - 4 })}</li> : null}
         {ok.length ? (
           <li className="ok">
             <CircleCheck size={15} />
-            <span>{plural(ok.length, 'dependent uses', 'dependents use')} nothing whose contract changed</span>
+            <span>{plural(ok.length, '{n} dependent uses nothing whose contract changed', '{n} dependents use nothing whose contract changed')}</span>
           </li>
         ) : null}
         {!dependents.length ? (
           <li className="ok">
             <CircleCheck size={15} />
-            <span>No file depends on the changes</span>
+            <span>{t('No file depends on the changes')}</span>
           </li>
         ) : null}
         {tests.length ? (
           <li className="neutral">
             <FlaskConical size={15} />
-            <span>{plural(tests.length, 'test covers', 'tests cover')} affected code</span>
+            <span>{plural(tests.length, '{n} test covers affected code', '{n} tests cover affected code')}</span>
           </li>
         ) : missingTests ? (
           <li className="warn">
             <FlaskConical size={15} />
-            <span>No tests accompany the changes</span>
+            <span>{t('No tests accompany the changes')}</span>
           </li>
         ) : null}
       </ul>

@@ -3,15 +3,17 @@ import { useState } from 'react';
 import type { AnalysisReport, Severity as Sev } from '../api';
 import { SEVERITIES, SEVERITY_LABEL } from '../format';
 import { Empty, SeverityIcon } from './common';
+import { perLocale, t } from '../i18n';
+import { evidenceDetail, riskDescription, riskTitle } from '../risk-text';
 
-const EVIDENCE_LABEL: Record<string, string> = {
-  diff: 'Diff',
-  dependency: 'Dependency',
-  contract: 'Contract',
-  manifest: 'Manifest',
-  intent: 'Intent',
-  file: 'File',
-};
+const EVIDENCE_LABEL = perLocale<Record<string, string>>(() => ({
+  diff: t('Diff'),
+  dependency: t('Dependency'),
+  contract: t('Contract'),
+  manifest: t('Manifest'),
+  intent: t('Request'),
+  file: t('File'),
+}));
 
 export function Risks({ report, onOpenFile }: { report: AnalysisReport; onOpenFile(file: string, line?: number): void }) {
   const [filter, setFilter] = useState<Sev | 'all'>('all');
@@ -20,8 +22,8 @@ export function Risks({ report, onOpenFile }: { report: AnalysisReport; onOpenFi
 
   if (!report.risks.length) {
     return (
-      <Empty icon={ShieldCheck} title="No risks found">
-        The protection rules found no problems in this analysis.
+      <Empty icon={ShieldCheck} title={t('No risks found')}>
+        {t('The protection rules found no problems in this analysis.')}
       </Empty>
     );
   }
@@ -38,18 +40,18 @@ export function Risks({ report, onOpenFile }: { report: AnalysisReport; onOpenFi
   return (
     <>
       <div className="toolbar">
-        <div className="segmented" role="group" aria-label="Filter by severity">
+        <div className="segmented" role="group" aria-label={t('Filter by severity')}>
           <button type="button" aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
-            All <span className="count">{report.risks.length}</span>
+            {t('All')} <span className="count">{report.risks.length}</span>
           </button>
           {SEVERITIES.filter((s) => counts[s]).map((s) => (
             <button key={s} type="button" aria-pressed={filter === s} onClick={() => setFilter(s)}>
-              {SEVERITY_LABEL[s]} <span className="count">{counts[s]}</span>
+              {SEVERITY_LABEL()[s]} <span className="count">{counts[s]}</span>
             </button>
           ))}
         </div>
         <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpen(open.size ? new Set() : new Set(visible.map((r) => r.id)))}>
-          {open.size ? 'Collapse all' : 'Expand all'}
+          {open.size ? t('Collapse all') : t('Expand all')}
         </button>
       </div>
 
@@ -62,17 +64,17 @@ export function Risks({ report, onOpenFile }: { report: AnalysisReport; onOpenFi
                 <button type="button" className="risk-row" aria-expanded={expanded} onClick={() => toggle(r.id)}>
                   <ChevronRight size={15} className="chev" />
                   <SeverityIcon severity={r.severity} />
-                  <span className="title">{r.title}</span>
+                  <span className="title">{riskTitle(r)}</span>
                   <span className="rule">{r.rule}</span>
                 </button>
                 {expanded ? (
                   <div className="risk-detail">
-                    <p>{r.description}</p>
+                    <p>{riskDescription(r)}</p>
                     {r.evidence.length ? (
                       <div className="evidence">
                         {r.evidence.map((e, i) => (
                           <div key={i} className="ev">
-                            <span className="kind">{EVIDENCE_LABEL[e.kind] ?? e.kind}</span>
+                            <span className="kind">{EVIDENCE_LABEL()[e.kind] ?? e.kind}</span>
                             {e.file ? (
                               <button type="button" className="loc" onClick={() => onOpenFile(e.file!, e.line)} disabled={!report.changes.some((c) => c.path === e.file)}>
                                 {e.file}
@@ -81,7 +83,7 @@ export function Risks({ report, onOpenFile }: { report: AnalysisReport; onOpenFi
                             ) : (
                               <span />
                             )}
-                            <code>{e.detail}</code>
+                            <code>{evidenceDetail(e)}</code>
                           </div>
                         ))}
                       </div>

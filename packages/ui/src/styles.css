@@ -2735,6 +2735,12 @@ code,
   padding: 0 8px;
 }
 
+.welcome-switches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .welcome-top .segmented {
   background: var(--bg);
   box-shadow: var(--float);
@@ -4630,6 +4636,15 @@ button.stat:hover {
   padding: 14px 16px;
 }
 
+.set-row-sep {
+  border-top: 1px solid var(--border);
+}
+
+.set-t svg {
+  vertical-align: -2px;
+  margin-right: 2px;
+}
+
 .set-row.col {
   flex-direction: column;
   align-items: stretch;
@@ -5223,7 +5238,7 @@ button.stat:hover {
 
 .mm-dl {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: 3px;
   margin: 0;
   padding: 12px 14px 4px;
@@ -5244,6 +5259,8 @@ button.stat:hover {
 
 .mm-dl dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   line-height: 1.5;
   color: var(--text);
 }
@@ -5336,6 +5353,13 @@ button.stat:hover {
 
 .mm-ev button:hover {
   background: var(--bg-hover);
+}
+
+.mm-ev code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .mm-ev .ln {
@@ -7208,4 +7232,14 @@ button.stat:hover {
   .arch-detail-body {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Longer labels in other languages: the title gives way to the link next to it. */
+.review-files .panel-head h3 {
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.review-files .panel-head .link-btn {
+  flex: none;
 }

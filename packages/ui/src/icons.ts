@@ -4,6 +4,7 @@
 export type { Icon as IconComponent } from '@phosphor-icons/react';
 export {
   Pulse as Activity,
+  Translate as Languages,
   ArrowDownRight,
   ArrowRight,
   ArrowUp,

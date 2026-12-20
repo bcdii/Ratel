@@ -2,6 +2,7 @@ import { CircleCheck, CircleExclamationPoint, Info, OctagonExclamationPoint, Tri
 import type { ReactNode } from 'react';
 import type { Severity } from '../api';
 import { baseName, dirName, SEVERITY_LABEL } from '../format';
+import { t } from '../i18n';
 
 export const SEVERITY_ICON: Record<Severity, IconComponent> = {
   critical: OctagonExclamationPoint,
@@ -14,7 +15,7 @@ export const SEVERITY_ICON: Record<Severity, IconComponent> = {
 export function SeverityIcon({ severity, size = 16 }: { severity: Severity; size?: number }) {
   const Icon = SEVERITY_ICON[severity];
   return (
-    <span className={`sev sev-${severity}`} aria-label={SEVERITY_LABEL[severity]} title={SEVERITY_LABEL[severity]}>
+    <span className={`sev sev-${severity}`} aria-label={SEVERITY_LABEL()[severity]} title={SEVERITY_LABEL()[severity]}>
       <Icon size={size} />
     </span>
   );
@@ -26,7 +27,7 @@ export function Severity({ severity, pill = false }: { severity: Severity | null
     return (
       <span className={`sev sev-ok${pill ? ' sev-pill' : ''}`}>
         <CircleCheck size={15} />
-        No risks
+        {t('No risks')}
       </span>
     );
   }
@@ -34,7 +35,7 @@ export function Severity({ severity, pill = false }: { severity: Severity | null
   return (
     <span className={`sev sev-${severity}${pill ? ' sev-pill' : ''}`}>
       <Icon size={15} />
-      {SEVERITY_LABEL[severity]}
+      {SEVERITY_LABEL()[severity]}
     </span>
   );
 }
@@ -49,7 +50,7 @@ export function Path({ path }: { path: string }) {
 }
 
 export function DiffStat({ additions, deletions, binary }: { additions: number; deletions: number; binary?: boolean }) {
-  if (binary) return <span className="t3 xs">binary</span>;
+  if (binary) return <span className="t3 xs">{t('binary')}</span>;
   const total = additions + deletions;
   const blocks = 5;
   const a = total ? Math.round((additions / total) * blocks) : 0;

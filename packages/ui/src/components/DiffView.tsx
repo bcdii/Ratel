@@ -4,6 +4,8 @@ import { api, type AnalysisReport, type Risk } from '../api';
 import { baseName, dirName, relativeTime, SCOPE_LABEL, STATUS_LABEL, STATUS_TITLE } from '../format';
 import { DiffStat, Empty, SEVERITY_ICON, SeverityIcon } from './common';
 import { byRecency } from './ChangedFiles';
+import { t } from '../i18n';
+import { evidenceDetail, riskDescription, riskTitle } from '../risk-text';
 
 interface Row {
   kind: 'hunk' | 'add' | 'del' | 'ctx';
@@ -97,7 +99,7 @@ export function DiffView({ report, base, focus, onFocus, stale }: Props) {
     scrollRef.current?.querySelector(`[data-new="${focus.line}"]`)?.scrollIntoView({ block: 'center' });
   }, [rows, focus?.line]);
 
-  if (!selected) return <Empty icon={FileX} title="No changes" />;
+  if (!selected) return <Empty icon={FileX} title={t('No changes')} />;
 
   const contracts = report.contracts.filter((c) => c.file === selected.path && c.change !== 'added');
   const scope = report.scope?.find((s) => s.file === selected.path);
@@ -106,14 +108,14 @@ export function DiffView({ report, base, focus, onFocus, stale }: Props) {
     <div className="diff">
       <aside className="diff-side">
         <div className="nav-label">
-          Files <span className="badge">{report.changes.length}</span>
+          {t('Files')} <span className="badge">{report.changes.length}</span>
         </div>
         <ul>
           {ordered.map((c) => {
             const worst = report.risks.find((r) => r.severity !== 'info' && (r.files[0] === c.path || r.evidence.some((e) => e.file === c.path && e.line)));
             return (
               <li key={c.path}>
-                <button type="button" className={`diff-item${c.path === selected.path ? ' active' : ''}`} onClick={() => onFocus(c.path)} title={`${STATUS_TITLE[c.status]}: ${c.path}`}>
+                <button type="button" className={`diff-item${c.path === selected.path ? ' active' : ''}`} onClick={() => onFocus(c.path)} title={`${STATUS_TITLE()[c.status]}: ${c.path}`}>
                   <span className={`letter letter-${c.status}`}>{STATUS_LABEL[c.status]}</span>
                   <span className="di-body">
                     <span className="di-name">{baseName(c.path)}</span>
@@ -138,9 +140,9 @@ export function DiffView({ report, base, focus, onFocus, stale }: Props) {
               {selected.path}
             </div>
             <div className="info">
-              <span>{STATUS_TITLE[selected.status]}</span>
+              <span>{STATUS_TITLE()[selected.status]}</span>
               <DiffStat additions={selected.additions} deletions={selected.deletions} {...(selected.binary ? { binary: true } : {})} />
-              {scope ? <span className={`chip${scope.verdict === 'unrelated' ? ' chip-warn' : scope.verdict === 'in-scope' ? ' chip-ok' : ''}`}>{SCOPE_LABEL[scope.verdict]}</span> : null}
+              {scope ? <span className={`chip${scope.verdict === 'unrelated' ? ' chip-warn' : scope.verdict === 'in-scope' ? ' chip-ok' : ''}`}>{SCOPE_LABEL()[scope.verdict]}</span> : null}
             </div>
           </div>
         </header>
@@ -149,7 +151,7 @@ export function DiffView({ report, base, focus, onFocus, stale }: Props) {
           {stale ? (
             <div className="banner">
               <TriangleExclamationPoint size={16} />
-              Session ended: this diff is recomputed from the current state of the files and may differ from what was analysed.
+              {t('Session ended: this diff is recomputed from the current state of the files and may differ from what was analysed.')}
             </div>
           ) : null}
 
@@ -162,19 +164,19 @@ export function DiffView({ report, base, focus, onFocus, stale }: Props) {
                     <div>
                       <code>{c.symbol}</code>{' '}
                       <span className="t2">
-                        {c.change === 'removed' ? 'was removed from the public contract' : c.compatible ? 'gained optional parameters (compatible)' : 'had its signature changed'}
+                        {c.change === 'removed' ? t('was removed from the public contract') : c.compatible ? t('gained optional parameters (compatible)') : t('had its signature changed')}
                       </span>
                     </div>
                     <div className="sig mono">
                       {c.before ? (
                         <>
-                          <span>before</span>
+                          <span>{t('before')}</span>
                           <code className="sig-before">{c.before}</code>
                         </>
                       ) : null}
                       {c.after ? (
                         <>
-                          <span>after</span>
+                          <span>{t('after')}</span>
                           <code className="sig-after">{c.after}</code>
                         </>
                       ) : null}
@@ -190,8 +192,8 @@ export function DiffView({ report, base, focus, onFocus, stale }: Props) {
                       <Icon size={16} />
                     </span>
                     <div>
-                      <div style={{ fontWeight: 500 }}>{r.title}</div>
-                      <div className="t2 sm">{r.description}</div>
+                      <div style={{ fontWeight: 500 }}>{riskTitle(r)}</div>
+                      <div className="t2 sm">{riskDescription(r)}</div>
                     </div>
                   </div>
                 );
@@ -207,9 +209,9 @@ export function DiffView({ report, base, focus, onFocus, stale }: Props) {
           ) : null}
 
           {selected.binary ? (
-            <Empty icon={FileX} title="Binary file">There is no text diff for this file.</Empty>
+            <Empty icon={FileX} title={t('Binary file')}>{t('There is no text diff for this file.')}</Empty>
           ) : patch !== undefined && !rows.length ? (
-            <Empty icon={FileX} title="No text diff" />
+            <Empty icon={FileX} title={t('No text diff')} />
           ) : rows.length ? (
             <div className="code-wrap">
               <table className="code">
@@ -244,8 +246,8 @@ export function DiffView({ report, base, focus, onFocus, stale }: Props) {
                                     <Icon size={16} />
                                   </span>
                                   <div>
-                                    <div className="t">{n.risk.title}</div>
-                                    <div className="d">{n.detail}</div>
+                                    <div className="t">{riskTitle(n.risk)}</div>
+                                    <div className="d">{evidenceDetail({ kind: 'diff', detail: n.detail })}</div>
                                   </div>
                                 </div>
                               );

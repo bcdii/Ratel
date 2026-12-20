@@ -15,18 +15,20 @@ import { Sidebar, type Selection, type View } from './components/Sidebar';
 import { Welcome } from './components/Welcome';
 import { useTheme } from './theme';
 import { relativeTime } from './format';
+import { perLocale, t, useLocale } from './i18n';
 
-const TITLES: Record<View, string> = {
-  monitor: 'Monitor',
-  map: 'Impact map',
-  architecture: 'Architecture',
-  changes: 'Changes',
-  risks: 'Risks',
-  history: 'History',
-  settings: 'Settings',
-};
+const TITLES = perLocale<Record<View, string>>(() => ({
+  monitor: t('Monitor'),
+  map: t('Impact map'),
+  architecture: t('Architecture'),
+  changes: t('Changes'),
+  risks: t('Risks'),
+  history: t('History'),
+  settings: t('Settings'),
+}));
 
 export function App() {
+  useLocale(); // the whole interface re-renders when the language changes
   const [theme, setTheme] = useTheme();
   /** undefined while loading, null when no project has been chosen yet. */
   const [project, setProject] = useState<ProjectSummary | null>();
@@ -133,7 +135,7 @@ export function App() {
   }
 
   async function decide(decision: 'approved' | 'rejected', note: string) {
-    if (!report?.fingerprint) throw new Error('Re-run the analysis before deciding: this analysis does not identify the set of changes.');
+    if (!report?.fingerprint) throw new Error(t('Re-run the analysis before deciding: this analysis does not identify the set of changes.'));
     await api.decide({ decision, fingerprint: report.fingerprint, ...(session ? { sessionId: session.id } : {}), ...(note ? { note } : {}) });
     await loadDecisions();
   }
@@ -174,10 +176,10 @@ export function App() {
   else if (!report)
     body =
       loading || (isLive && !error) ? (
-        <Empty icon={LoaderCircle} title="Analysing the project…" />
+        <Empty icon={LoaderCircle} title={t('Analysing the project…')} />
       ) : (
-        <Empty icon={LoaderCircle} title="Waiting for changes">
-          The session's first analysis appears as soon as a file changes.
+        <Empty icon={LoaderCircle} title={t('Waiting for changes')}>
+          {t("The session's first analysis appears as soon as a file changes.")}
         </Empty>
       );
   else if (view === 'monitor')
@@ -204,7 +206,7 @@ export function App() {
         </section>
         <aside className="panel mapview-side">
           <header className="panel-head">
-            <h3>Needs review</h3>
+            <h3>{t('Needs review')}</h3>
             <span className="t3 xs">{review.length}</span>
           </header>
           {review.length ? (
@@ -215,16 +217,16 @@ export function App() {
                     {n.state === 'broken' ? <CircleX size={15} /> : <TriangleExclamationPoint size={15} />}
                     <span className="rv-name">
                       <span className="mono">{displayName(n)}</span>
-                      <span className="t3 xs">{STATE_LABEL[n.state]}</span>
+                      <span className="t3 xs">{STATE_LABEL()[n.state]}</span>
                     </span>
                   </button>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mapview-hint">No dependent uses anything whose contract changed. Click a card to see why it is linked to the change.</p>
+            <p className="mapview-hint">{t('No dependent uses anything whose contract changed. Click a card to see why it is linked to the change.')}</p>
           )}
-          <p className="t3 xs mapview-tip">Drag to pan · ⌘ + scroll to zoom · click a group to expand</p>
+          <p className="t3 xs mapview-tip">{t('Drag to pan · ⌘ + scroll to zoom · click a group to expand')}</p>
         </aside>
         <div className="mapview-list">
           <Dependencies report={report} onOpenFile={openFile} />
@@ -264,13 +266,13 @@ export function App() {
           <div className="tb-left">
             <button type="button" className="tb-project" onClick={() => setOpeningProject(true)} title={project.root}>
               <span className="live-dot" />
-              <span className="t2">Project:</span> <strong>{project.name}</strong>
+              <span className="t2">{t('Project:')}</span> <strong>{project.name}</strong>
               <ChevronDown size={14} />
             </button>
             {live?.changes.length ? (
               <span className="tb-last">
                 <span className="tb-sep" />
-                Last change:{' '}
+                {t('Last change:')}{' '}
                 <strong>
                   {(() => {
                     const t = live.changes.map((c) => (c.modifiedAt ? Date.parse(c.modifiedAt) : 0)).reduce((a, b) => Math.max(a, b), 0);
@@ -283,25 +285,25 @@ export function App() {
           <div className="tb-right">
             {!isLive && session ? (
               <span className="tb-target" title={session.intent?.request}>
-                Session: <strong>{session.intent?.request || 'no request'}</strong>
-                <button type="button" onClick={() => setSelected({ kind: 'live' })} aria-label="Back to working tree" title="Back to working tree">
+                {t('Session:')} <strong>{session.intent?.request || t('no request')}</strong>
+                <button type="button" onClick={() => setSelected({ kind: 'live' })} aria-label={t('Back to working tree')} title={t('Back to working tree')}>
                   <X size={13} />
                 </button>
               </span>
             ) : (
-              <span className="tb-target muted">Working tree</span>
+              <span className="tb-target muted">{t('Working tree')}</span>
             )}
             {isLive && needsReport ? (
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => void reanalyse()} disabled={refreshing} title="Re-analyse now">
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => void reanalyse()} disabled={refreshing} title={t('Re-analyse now')}>
                 <RefreshCw size={14} className={refreshing ? 'spin' : undefined} />
-                Re-analyse
+                {t('Re-analyse')}
               </button>
             ) : null}
           </div>
         </header>
 
         <div className={`view view-${view}`}>
-          {view !== 'monitor' ? <h1 className="view-title">{TITLES[view]}</h1> : null}
+          {view !== 'monitor' ? <h1 className="view-title">{TITLES()[view]}</h1> : null}
           {error ? (
             <div className="banner error">
               <TriangleExclamationPoint size={16} />

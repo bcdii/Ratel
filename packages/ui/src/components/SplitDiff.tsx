@@ -2,6 +2,7 @@ import { ArrowRight, Columns2, FileCode2, Rows3, WrapText } from '../icons';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api, type ChangedFile } from '../api';
 import { baseName, dirName, STATUS_TITLE } from '../format';
+import { t } from '../i18n';
 
 /* ═════════════ parsing ═════════════ */
 
@@ -254,9 +255,9 @@ export function SplitDiff({ change, base, refreshKey, maxHeight, onOpen }: Props
         <span className="dv-dir">{dirName(change.path)}</span>
         <span className="dv-name">{baseName(change.path)}</span>
       </div>
-      <span className={`dv-status st-${change.status}`}>{STATUS_TITLE[change.status]}</span>
+      <span className={`dv-status st-${change.status}`}>{STATUS_TITLE()[change.status]}</span>
       {!change.binary ? (
-        <span className="dv-stat tnum" title={`${change.additions} lines added, ${change.deletions} deleted`}>
+        <span className="dv-stat tnum" title={t('{added} lines added, {deleted} deleted', { added: change.additions, deleted: change.deletions })}>
           <span className="add">+{change.additions}</span>
           <span className="del">−{change.deletions}</span>
           <span className={`dv-bar${width < 560 ? ' hide' : ''}`} aria-hidden>
@@ -267,39 +268,39 @@ export function SplitDiff({ change, base, refreshKey, maxHeight, onOpen }: Props
         </span>
       ) : null}
       {!oneSided ? (
-        <div className="segmented seg-xs dv-seg" role="group" aria-label="Diff format">
-          <button type="button" aria-pressed={mode === 'unified'} onClick={() => choose('unified')} title="One column, like git diff">
+        <div className="segmented seg-xs dv-seg" role="group" aria-label={t('Diff format')}>
+          <button type="button" aria-pressed={mode === 'unified'} onClick={() => choose('unified')} title={t('One column, like git diff')}>
             <Rows3 size={13} />
-            {width >= 680 ? ' Unified' : null}
+            {width >= 680 ? ` ${t('Unified')}` : null}
           </button>
-          <button type="button" aria-pressed={mode === 'split'} onClick={() => choose('split')} title="Before and after side by side">
+          <button type="button" aria-pressed={mode === 'split'} onClick={() => choose('split')} title={t('Before and after side by side')}>
             <Columns2 size={13} />
-            {width >= 680 ? ' Side by side' : null}
+            {width >= 680 ? ` ${t('Side by side')}` : null}
           </button>
         </div>
       ) : null}
-      <button type="button" className={`map-btn icon${wrap ? ' on' : ''}`} onClick={toggleWrap} aria-pressed={wrap} title={wrap ? 'Do not wrap long lines' : 'Wrap long lines'}>
+      <button type="button" className={`map-btn icon${wrap ? ' on' : ''}`} onClick={toggleWrap} aria-pressed={wrap} title={wrap ? t('Do not wrap long lines') : t('Wrap long lines')}>
         <WrapText size={14} />
       </button>
       {onOpen ? (
         <button type="button" className="link-btn" onClick={onOpen}>
-          Review <ArrowRight size={13} />
+          {t('Review')} <ArrowRight size={13} />
         </button>
       ) : null}
     </header>
   );
 
   let body: ReactNode;
-  if (change.binary) body = <div className="split-empty t2 sm">Binary file: no text comparison.</div>;
+  if (change.binary) body = <div className="split-empty t2 sm">{t('Binary file: no text comparison.')}</div>;
   else if (error) body = <div className="split-empty t2 sm">{error}</div>;
   else if (patch === undefined) body = <div className="skeleton" style={{ height: 140, margin: 16 }} />;
-  else if (!rows.length) body = <div className="split-empty t2 sm">No text differences.</div>;
+  else if (!rows.length) body = <div className="split-empty t2 sm">{t('No text differences.')}</div>;
   else {
     const hunkRow = (h: Hunk, span: number, key: number) => (
       <tr key={key} className="hunk">
         <td colSpan={span}>
           <span className="hk-lines">
-            {h.newLines > 1 ? `Lines ${h.newStart}–${h.newStart + h.newLines - 1}` : `Line ${h.newStart}`}
+            {h.newLines > 1 ? t('Lines {from}–{to}', { from: h.newStart, to: h.newStart + h.newLines - 1 }) : t('Line {n}', { n: h.newStart })}
           </span>
           {h.hunk ? <code className="hk-ctx">{h.hunk.trim()}</code> : null}
         </td>
@@ -337,8 +338,8 @@ export function SplitDiff({ change, base, refreshKey, maxHeight, onOpen }: Props
           </colgroup>
           <thead>
             <tr>
-              <th colSpan={3}>Before</th>
-              <th colSpan={3}>After</th>
+              <th colSpan={3}>{t('Before')}</th>
+              <th colSpan={3}>{t('After')}</th>
             </tr>
           </thead>
           <tbody>
@@ -391,7 +392,7 @@ export function SplitDiff({ change, base, refreshKey, maxHeight, onOpen }: Props
         <>
           {body}
           <button type="button" className="dv-more" onClick={() => setLimit((l) => l + PAGE * 2)}>
-            Show {Math.min(PAGE * 2, count - limit)} more of {count - limit} remaining lines
+            {t('Show {n} more of {remaining} remaining lines', { n: Math.min(PAGE * 2, count - limit), remaining: count - limit })}
           </button>
         </>
       );

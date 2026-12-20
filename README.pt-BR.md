@@ -29,7 +29,7 @@
   <img src="docs/media/monitor.png" alt="Ratel acompanhando uma mudança feita por um agente de IA: mapa de dependências, resumo da análise e riscos" width="960">
 </p>
 
-A interface e a CLI estão em inglês.
+A CLI está em inglês; a interface também está disponível em português e espanhol.
 
 ## Por que o Ratel
 
@@ -53,6 +53,8 @@ npx @ratel/cli analyze .   # a mesma análise no terminal
 ```
 
 Altere alguns arquivos, ou deixe o seu agente de IA fazer isso, e veja a análise se atualizar a cada salvamento.
+
+A interface fala **inglês, português e espanhol**: ela segue o idioma do navegador, e **Configurações › Idioma** troca o idioma. A CLI e o servidor MCP continuam em inglês.
 
 ## Instalação
 

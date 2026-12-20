@@ -8,12 +8,13 @@ import { SeverityIcon } from './common';
 import { DecisionBar } from './DecisionBar';
 import { ImpactMap, type MapSelection } from './ImpactMap';
 import { SplitDiff } from './SplitDiff';
+import { plural, t } from '../i18n';
 
 export function sourceLabel(source: string | undefined): string | undefined {
   if (!source) return undefined;
-  if (source === 'ui') return 'you, via the interface';
+  if (source === 'ui') return t('you, via the interface');
   if (source === 'cli') return 'CLI';
-  if (source.startsWith('mcp')) return source === 'mcp' ? 'AI agent (MCP)' : `AI (${source.slice(4)})`;
+  if (source.startsWith('mcp')) return source === 'mcp' ? t('AI agent (MCP)') : t('AI ({agent})', { agent: source.slice(4) });
   return source;
 }
 
@@ -68,7 +69,7 @@ export function Monitor({ report, session, base, decisions, analyzing, onOpenFil
   const status = (
     <span className={`an-status${analyzing ? ' busy' : ''}`}>
       {analyzing ? <LoaderCircle size={14} className="spin" /> : <CircleCheck size={14} />}
-      {analyzing ? 'Analysing…' : `Analysed ${relativeTime(report.generatedAt)} · ${report.durationMs} ms`}
+      {analyzing ? t('Analysing…') : `${t('Analysed {when}', { when: relativeTime(report.generatedAt) })} · ${report.durationMs} ms`}
     </span>
   );
 
@@ -80,9 +81,9 @@ export function Monitor({ report, session, base, decisions, analyzing, onOpenFil
             <CircleCheck size={20} />
           </span>
           <div className="activity-text">
-            <h2>No changes since the last commit</h2>
+            <h2>{t('No changes since the last commit')}</h2>
             <p>
-              <GitCommitHorizontal size={13} /> Base <span className="mono">{shortSha(base)}</span> · any saved file shows up here within seconds.
+              <GitCommitHorizontal size={13} /> {t('Base')} <span className="mono">{shortSha(base)}</span> · {t('any saved file shows up here within seconds.')}
             </p>
           </div>
           {status}
@@ -104,16 +105,16 @@ export function Monitor({ report, session, base, decisions, analyzing, onOpenFil
                 <span className="mf-base">{compact ? c.path : baseName(c.path)}</span>
                 {compact ? null : (
                   <span className="mf-dir">
-                    {dirName(c.path) || '/'} · {STATUS_TITLE[c.status]}
+                    {dirName(c.path) || '/'} · {STATUS_TITLE()[c.status]}
                     {c.modifiedAt ? ` · ${relativeTime(c.modifiedAt)}` : ''}
                   </span>
                 )}
               </span>
-              {out ? <span className="chip chip-warn">out of scope</span> : null}
+              {out ? <span className="chip chip-warn">{t('out of scope')}</span> : null}
               {risk ? <SeverityIcon severity={risk.severity} size={14} /> : null}
               <span className="mf-stat tnum">
                 {c.binary ? (
-                  <span className="t3">bin</span>
+                  <span className="t3">{t('bin')}</span>
                 ) : (
                   <>
                     <span className="add">+{c.additions}</span>
@@ -143,14 +144,14 @@ export function Monitor({ report, session, base, decisions, analyzing, onOpenFil
             <Zap size={20} />
           </span>
           <div className="activity-text">
-            <h2>{latest?.modifiedAt && Date.now() - new Date(latest.modifiedAt).getTime() < 5 * 60_000 ? 'New change detected' : 'Changes in progress'}</h2>
+            <h2>{latest?.modifiedAt && Date.now() - new Date(latest.modifiedAt).getTime() < 5 * 60_000 ? t('New change detected') : t('Changes in progress')}</h2>
             <p>
-              {source ? <>Source: {source} · </> : null}
-              {s.filesChanged} file{s.filesChanged === 1 ? '' : 's'} modified
+              {source ? <>{t('Source: {source}', { source })} · </> : null}
+              {plural(s.filesChanged, '{n} file modified', '{n} files modified')}
               {latest ? (
                 <>
                   {' '}
-                  · latest: <span className="mono">{baseName(latest.path)}</span>
+                  · {t('latest:')} <span className="mono">{baseName(latest.path)}</span>
                   {latest.modifiedAt ? ` ${relativeTime(latest.modifiedAt)}` : ''}
                 </>
               ) : null}
@@ -161,9 +162,9 @@ export function Monitor({ report, session, base, decisions, analyzing, onOpenFil
 
         <section className="panel tabbed">
           <nav className="ptabs" role="tablist">
-            {tabBtn('map', <Network size={15} />, 'Dependency map')}
-            {tabBtn('files', <FileText size={15} />, 'Changed files', s.filesChanged)}
-            {tabBtn('diff', <Code2 size={15} />, 'Main diff')}
+            {tabBtn('map', <Network size={15} />, t('Dependency map'))}
+            {tabBtn('files', <FileText size={15} />, t('Changed files'), s.filesChanged)}
+            {tabBtn('diff', <Code2 size={15} />, t('Main diff'))}
           </nav>
           <div className="ptab-body">
             {tab === 'map' ? (
@@ -180,10 +181,10 @@ export function Monitor({ report, session, base, decisions, analyzing, onOpenFil
           <div className="review-files">
             <header className="panel-head">
               <h3>
-                <FileText size={15} /> Changed files <span className="ptab-n tnum">{s.filesChanged}</span>
+                <FileText size={15} /> {t('Changed files')} <span className="ptab-n tnum">{s.filesChanged}</span>
               </h3>
               <button type="button" className="link-btn" onClick={onOpenChanges}>
-                View all <ArrowRight size={13} />
+                {t('View all')} <ArrowRight size={13} />
               </button>
             </header>
             {fileList(false)}
