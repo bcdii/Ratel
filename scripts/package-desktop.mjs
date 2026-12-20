@@ -42,6 +42,7 @@ async function main() {
         version: pkg.version,
         description: pkg.description,
         author: pkg.author,
+        homepage: pkg.homepage,
         license: pkg.license,
         type: 'module',
         main: 'dist/main.js',
@@ -94,7 +95,7 @@ async function main() {
   await fs.writeFile(path.join(stage, 'electron-builder.json'), JSON.stringify(config, null, 2));
 
   const builder = path.join(repo, 'node_modules/electron-builder/cli.js');
-  const args = [builder, '--projectDir', stage, '--config', path.join(stage, 'electron-builder.json'), ...(dirOnly ? ['--dir'] : [])];
+  const args = [builder, '--projectDir', stage, '--config', path.join(stage, 'electron-builder.json'), '--publish', 'never', ...(dirOnly ? ['--dir'] : [])];
   const res = spawnSync(process.execPath, args, {
     stdio: 'inherit',
     env: { ...process.env, CSC_IDENTITY_AUTO_DISCOVERY: process.env.CSC_IDENTITY_AUTO_DISCOVERY ?? 'false' },
@@ -113,8 +114,8 @@ async function main() {
   }
   const apps = (await fs.readdir(path.join(stage, 'release'))).filter((n) => !n.includes('.') || n.endsWith('-unpacked'));
   console.log('\nRatel desktop:');
-  for (const f of built) console.log(`  instalador  ${f}`);
-  for (const d of apps) console.log(`  app         ${path.join(stage, 'release', d)}`);
+  for (const f of built) console.log(`  installer  ${f}`);
+  for (const d of apps) console.log(`  app        ${path.join(stage, 'release', d)}`);
 }
 
 main().catch((e) => {
