@@ -1,6 +1,6 @@
 {
   "name": "@ratel-dev/server",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Ratel local HTTP server: REST API, live events and the web UI.",
   "license": "MIT",
   "type": "module",
@@ -16,8 +16,8 @@
     "dist"
   ],
   "dependencies": {
-    "@ratel-dev/core": "0.1.1",
-    "@ratel-dev/ui": "0.1.1"
+    "@ratel-dev/core": "0.1.2",
+    "@ratel-dev/ui": "0.1.2"
   },
   "engines": {
     "node": ">=20.11"
