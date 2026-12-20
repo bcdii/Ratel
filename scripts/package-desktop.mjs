@@ -63,8 +63,8 @@ async function main() {
   const nm = path.join(stage, 'node_modules');
   for (const name of ['core', 'server']) {
     const src = path.join(repo, 'packages', name);
-    await copy(path.join(src, 'dist'), path.join(nm, '@ratel', name, 'dist'));
-    await fs.copyFile(path.join(src, 'package.json'), path.join(nm, '@ratel', name, 'package.json'));
+    await copy(path.join(src, 'dist'), path.join(nm, '@ratel-dev', name, 'dist'));
+    await fs.copyFile(path.join(src, 'package.json'), path.join(nm, '@ratel-dev', name, 'package.json'));
   }
   await copy(path.join(repo, 'packages/ui/dist'), path.join(nm, '@ratel-dev/ui/dist'));
   await fs.copyFile(path.join(repo, 'packages/ui/package.json'), path.join(nm, '@ratel-dev/ui/package.json'));
@@ -76,7 +76,7 @@ async function main() {
 
   // The packaged app must not reach for dev-only dependencies of the workspace packages.
   for (const name of ['core', 'server', 'ui']) {
-    const file = path.join(nm, '@ratel', name, 'package.json');
+    const file = path.join(nm, '@ratel-dev', name, 'package.json');
     const p = await readJson(file);
     delete p.devDependencies;
     if (name === 'ui') delete p.dependencies; // the UI ships pre-built in dist/
