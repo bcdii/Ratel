@@ -874,7 +874,7 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
               onPointerCancel={() => (panelDrag.current = null)}
             >
               <span className="mm-side-title">
-                <GripHorizontal size={14} /> Detalhes
+                <GripHorizontal size={14} /> Details
               </span>
               <button type="button" className="btn btn-ghost btn-icon btn-sm" onClick={() => togglePanel(false)} title="Hide panel" aria-label="Hide panel">
                 <PanelRightClose size={15} />
@@ -900,7 +900,7 @@ export function ImpactMap({ report, selection, onSelect, onOpenDiff, large = fal
         {selection && !panelOpen ? (
           <button type="button" className="mm-side-tab" onClick={() => togglePanel(true)} onPointerDown={(e) => e.stopPropagation()} title="Show details">
             <PanelRightOpen size={15} />
-            <span>Detalhes</span>
+            <span>Details</span>
           </button>
         ) : null}
       </div>

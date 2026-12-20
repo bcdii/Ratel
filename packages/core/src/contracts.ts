@@ -99,7 +99,44 @@ function valueSig(expr: ts.Expression | undefined): { kind: string; signature: s
     const keys = e.properties.map((p) => (p.name ? p.name.getText() : p.getText())).sort();
     return { kind: 'object', signature: `{ ${keys.join(', ')} }` };
   }
-  return { kind: 'variable', signature: ts.SyntaxKind[e.kind] ?? 'value' };
+  return { kind: 'variable', signature: `: ${valueType(e)}` };
+}
+
+/**
+ * Type a value's consumers rely on, inferred from its initializer. Changing `30` to `60 * 24`
+ * keeps the contract (a number); changing it to `'30'` does not. Opaque expressions (calls,
+ * `new`, ...) are all `unknown`, so only a change of what can be inferred counts.
+ */
+function valueType(expr: ts.Expression): string {
+  let e = expr;
+  while (ts.isParenthesizedExpression(e) || ts.isAsExpression(e) || ts.isSatisfiesExpression(e) || ts.isNonNullExpression(e)) e = e.expression;
+  if (ts.isNumericLiteral(e)) return 'number';
+  if (ts.isBigIntLiteral(e)) return 'bigint';
+  if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e) || ts.isTemplateExpression(e)) return 'string';
+  if (e.kind === ts.SyntaxKind.TrueKeyword || e.kind === ts.SyntaxKind.FalseKeyword) return 'boolean';
+  if (e.kind === ts.SyntaxKind.NullKeyword) return 'null';
+  if (ts.isArrayLiteralExpression(e)) return 'array';
+  if (ts.isRegularExpressionLiteral(e)) return 'RegExp';
+  if (ts.isPrefixUnaryExpression(e)) {
+    if (e.operator === ts.SyntaxKind.ExclamationToken) return 'boolean';
+    const inner = valueType(e.operand);
+    return inner === 'bigint' ? 'bigint' : 'number';
+  }
+  if (ts.isBinaryExpression(e)) {
+    const op = e.operatorToken.kind;
+    const left = valueType(e.left);
+    const right = valueType(e.right);
+    if (op === ts.SyntaxKind.PlusToken) {
+      if (left === 'string' || right === 'string') return 'string';
+      return left === right ? left : 'unknown';
+    }
+    const arithmetic = [ts.SyntaxKind.MinusToken, ts.SyntaxKind.AsteriskToken, ts.SyntaxKind.SlashToken, ts.SyntaxKind.PercentToken, ts.SyntaxKind.AsteriskAsteriskToken];
+    if (arithmetic.includes(op)) return left === 'bigint' && right === 'bigint' ? 'bigint' : 'number';
+    const comparison = [ts.SyntaxKind.EqualsEqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsEqualsToken, ts.SyntaxKind.EqualsEqualsToken, ts.SyntaxKind.ExclamationEqualsToken, ts.SyntaxKind.LessThanToken, ts.SyntaxKind.GreaterThanToken, ts.SyntaxKind.LessThanEqualsToken, ts.SyntaxKind.GreaterThanEqualsToken];
+    if (comparison.includes(op)) return 'boolean';
+    return left === right ? left : 'unknown';
+  }
+  return 'unknown';
 }
 
 /** Public surface of a module: every exported symbol and a normalized signature. */

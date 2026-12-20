@@ -299,7 +299,7 @@ export function SplitDiff({ change, base, refreshKey, maxHeight, onOpen }: Props
       <tr key={key} className="hunk">
         <td colSpan={span}>
           <span className="hk-lines">
-            {h.newLines > 1 ? `Linhas ${h.newStart}–${h.newStart + h.newLines - 1}` : `Linha ${h.newStart}`}
+            {h.newLines > 1 ? `Lines ${h.newStart}–${h.newStart + h.newLines - 1}` : `Line ${h.newStart}`}
           </span>
           {h.hunk ? <code className="hk-ctx">{h.hunk.trim()}</code> : null}
         </td>

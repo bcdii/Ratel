@@ -228,20 +228,42 @@ const sensitiveFile: ProtectionRule = {
   },
 };
 
-const SECRET_PATTERNS: { name: string; re: RegExp }[] = [
+/** Config-like files where `NAME=value` lines are plain assignments, not code. */
+const ASSIGNMENT_FILE = /(^|\/)(\.env[^/]*|Dockerfile[^/]*|docker-compose[^/]*)$|\.(env|ini|cfg|conf|properties|toml|ya?ml|sh)$/i;
+
+const SECRET_PATTERNS: { name: string; re: RegExp; files?: RegExp }[] = [
   { name: 'AWS access key', re: /\bAKIA[0-9A-Z]{16}\b/ },
   { name: 'private key block', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
-  { name: 'GitHub token', re: /\bgh[pousr]_[A-Za-z0-9]{36,}\b/ },
+  { name: 'GitHub token', re: /\bgh[pousr]_[A-Za-z0-9]{36,}\b|\bgithub_pat_[A-Za-z0-9_]{22,}\b/ },
   { name: 'Slack token', re: /\bxox[baprs]-[A-Za-z0-9-]{10,}\b/ },
+  { name: 'Stripe key', re: /\b[rs]k_(live|test)_[A-Za-z0-9]{16,}\b/ },
+  { name: 'Google API key', re: /\bAIza[0-9A-Za-z_-]{35}\b/ },
+  { name: 'npm token', re: /\bnpm_[A-Za-z0-9]{36}\b/ },
   { name: 'API key', re: /\bsk-[A-Za-z0-9_-]{20,}\b/ },
   {
     name: 'hardcoded credential',
     re: /\b(api[_-]?key|secret|password|passwd|token|auth[_-]?token|access[_-]?key)\b\s*[:=]\s*['"][^'"\s]{8,}['"]/i,
   },
+  {
+    name: 'credential in config',
+    re: /^\s*(export\s+)?[\w.-]*(secret|token|password|passwd|api[_-]?key|access[_-]?key|private[_-]?key)[\w.-]*\s*[=:]\s*(?!\$\{|\$\(|<|['"]?\s*$)['"]?[^\s'"#]{6,}/i,
+    files: ASSIGNMENT_FILE,
+  },
 ];
 
+/** Keeps just enough of a value to recognise it: short values are hidden entirely. */
+function mask(v: string): string {
+  return v.length <= 10 ? '•'.repeat(Math.min(v.length, 8)) : `${v.slice(0, 4)}…${v.slice(-2)}`;
+}
+
+/** Evidence must never repeat the secret it points at. */
 function redact(text: string): string {
-  return text.trim().replace(/(['"])([^'"]{4})[^'"]{4,}([^'"]{2})\1/g, '$1$2…$3$1').slice(0, 160);
+  return text
+    .trim()
+    .replace(/(['"])([^'"]{4,})\1/g, (_, q: string, v: string) => `${q}${mask(v)}${q}`)
+    .replace(/([=:]\s*)([^\s'"#,;•…]{4,})/g, (_, sep: string, v: string) => `${sep}${mask(v)}`)
+    .replace(/[A-Za-z0-9_+/-]{20,}/g, (v) => (/\d/.test(v) && /[A-Za-z]/.test(v) ? mask(v) : v))
+    .slice(0, 160);
 }
 
 const secretPattern: ProtectionRule = {
@@ -251,7 +273,7 @@ const secretPattern: ProtectionRule = {
     for (const [file, patch] of ctx.patches) {
       const hits: Evidence[] = [];
       for (const line of patch.added) {
-        const p = SECRET_PATTERNS.find((s) => s.re.test(line.text));
+        const p = SECRET_PATTERNS.find((s) => (!s.files || s.files.test(file)) && s.re.test(line.text));
         if (p) hits.push({ kind: 'diff', file, line: line.line, detail: `${p.name}: ${redact(line.text)}` });
       }
       if (hits.length)

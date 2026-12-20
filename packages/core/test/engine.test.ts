@@ -111,6 +111,25 @@ describe('analyze', () => {
     expect(secret?.evidence[0]?.detail).not.toContain('abcdefghijklmnop'); // redacted
   });
 
+  it('finds unquoted and provider-specific secrets and never repeats them in evidence', async () => {
+    fx = createRepo(BASE_FILES);
+    // Built from parts so the fixtures do not look like real keys to secret scanners.
+    const stripeKey = ['sk', 'live', '51Hx9QbJ2eZvKYlo2C8fT3uWq'].join('_');
+    const npmToken = ['npm', 'abcdefghijklmnopqrstuvwxyz0123456789'].join('_');
+    fx.write('.env.local', `STRIPE_SECRET_KEY=${stripeKey}\nDB_PASSWORD=hunter2\nAPI_URL=https://api.example.com\nAPI_TOKEN=\${VAULT_TOKEN}\n`);
+    fx.write('deploy.yml', `env:\n  NPM_TOKEN: ${npmToken}\n`);
+    fx.write('src/client.ts', 'export const config = { token: readToken(), password: input.value };\n');
+    const r = await analyze({ root: fx.root });
+    const secrets = r.risks.filter((x) => x.rule === 'security.secret-pattern');
+    const byFile = (f: string) => secrets.find((x) => x.files[0] === f)?.evidence ?? [];
+
+    expect(byFile('.env.local').map((e) => e.line)).toEqual([1, 2]);
+    expect(byFile('deploy.yml')).toHaveLength(1);
+    expect(byFile('src/client.ts')).toHaveLength(0); // code reading a value is not a secret
+    const details = secrets.flatMap((x) => x.evidence.map((e) => e.detail)).join('\n');
+    for (const leaked of ['51Hx9QbJ2eZvKYlo2C8fT3', 'hunter2', 'abcdefghijklmnopqrstuvwxyz']) expect(details).not.toContain(leaked);
+  });
+
   it('compares changes against the task intent', async () => {
     fx = createRepo(BASE_FILES);
     fx.write('src/auth/login.ts', 'export function login(user: string, password: string): boolean {\n  return user.length > 0 && password.length >= 8;\n}\n');

@@ -92,6 +92,18 @@ describe('extractExports / diffContracts', () => {
     expect([...cjs.keys()].sort()).toEqual(['run', 'stop', 'version']);
   });
 
+  it('types exported constants by value, so a new value of the same type is not a contract change', () => {
+    const sig = (src: string) => extractExports(src, 'c.ts').get('A')?.signature;
+    expect(sig('export const A = 30;')).toBe(': number');
+    expect(sig('export const A = 60 * 24 * 30;')).toBe(': number');
+    expect(sig('export const A = -1;')).toBe(': number');
+    expect(sig("export const A = 'x' + 1;")).toBe(': string');
+    expect(sig('export const A = `v${1}`;')).toBe(': string');
+    expect(sig('export const A = true;')).toBe(': boolean');
+    expect(sig('export const A = [1, 2];')).toBe(': array');
+    expect(sig('export const A = make();')).toBe(': unknown');
+  });
+
   it('uses overload signatures as the contract', () => {
     const src = `
       export function f(a: string): string;
