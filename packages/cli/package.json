@@ -1,6 +1,6 @@
 {
   "name": "@ratel-dev/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Ratel command line interface.",
   "license": "MIT",
   "type": "module",
@@ -11,8 +11,8 @@
     "dist"
   ],
   "dependencies": {
-    "@ratel-dev/core": "0.1.0",
-    "@ratel-dev/server": "0.1.0"
+    "@ratel-dev/core": "0.1.1",
+    "@ratel-dev/server": "0.1.1"
   },
   "engines": {
     "node": ">=20.11"

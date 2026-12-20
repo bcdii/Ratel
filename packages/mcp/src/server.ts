@@ -20,7 +20,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { toAgentSummary } from './format.js';
 
-export const SERVER_VERSION = '0.1.0';
+export const SERVER_VERSION = '0.1.1';
 
 export const INSTRUCTIONS = `Ratel analyses the changes you make to this project: what changed, which other files are affected, broken contracts, risky edits and changes outside the task scope.
 
