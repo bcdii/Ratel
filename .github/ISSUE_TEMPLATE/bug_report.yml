@@ -1,0 +1,56 @@
+name: Bug report
+description: Ratel missed something, raised a wrong alert or did not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For a security problem, please follow [SECURITY.md](https://github.com/bcdii/Ratel/blob/main/SECURITY.md) instead of opening an issue.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you changed in the project, what Ratel reported, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How to reproduce
+      description: Steps, or a small repository that reproduces it. Snippets of the files involved help a lot.
+      placeholder: |
+        1. In a project with ...
+        2. Change ...
+        3. Ratel shows ...
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where you used Ratel
+      options:
+        - Desktop app
+        - Web interface (ratel ui)
+        - CLI (analyze, watch, CI)
+        - MCP server
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Ratel version
+      description: "`npx @ratel-dev/cli --version`, or the footer of the app"
+      placeholder: 0.1.4
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Operating system and Node.js version
+      placeholder: macOS 15, Node 22.11
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or logs
+      description: Terminal output or the report, if relevant. Remove anything secret first.
+      render: text

@@ -190,7 +190,7 @@ npm test                             # vitest, com repositórios git temporário
 
 Para ter o comando `ratel` global a partir do clone: `npm link -w @ratel-dev/cli`. As notas de design estão em [docs/SPEC.md](docs/SPEC.md).
 
-Issues e pull requests são bem-vindos. Rode `npm test` antes de abrir um PR.
+Issues e pull requests são bem-vindos: veja o [CONTRIBUTING.md](CONTRIBUTING.md) (em inglês). Para problemas de segurança, veja o [SECURITY.md](SECURITY.md).
 
 ## Licença
 
