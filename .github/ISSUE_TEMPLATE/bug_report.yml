@@ -40,7 +40,7 @@ body:
     attributes:
       label: Ratel version
       description: "`npx @ratel-dev/cli --version`, or the footer of the app"
-      placeholder: 0.1.4
+      placeholder: 0.1.5
     validations:
       required: true
   - type: input
