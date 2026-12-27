@@ -3,7 +3,6 @@ import path from 'node:path';
 import {
   analyze,
   buildDependencyGraph,
-  computeImpact,
   extractExports,
   isSourceFile,
   listProjectFiles,
@@ -11,6 +10,7 @@ import {
   startMonitor,
   toJSON,
   toMarkdown,
+  traceImpact,
   type AnalysisReport,
   type ChangeIntent,
   type Monitor,
@@ -174,7 +174,7 @@ export function createRatelServer(options: RatelServerOptions = {}): RatelServer
             sections.push(`${rel}: not found in the project.`);
             continue;
           }
-          const impact = computeImpact(graph, [rel]);
+          const impact = await traceImpact(root, graph, [rel]);
           const lines = [`${rel}`];
           lines.push(
             `  direct dependents (${impact.direct.length}): ${impact.direct.map((d) => d.path).join(', ') || 'none'}`,

@@ -2,9 +2,10 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
 import { packageNameOf } from './dependency.js';
+import type { SymbolTracer } from './symbols.js';
 import type {
+  AffectedSymbol,
   ChangedFile,
-  ContractChange,
   DependencyGraph,
   ImpactGraph,
   ImpactGraphEdge,
@@ -150,7 +151,8 @@ export interface ImpactGraphInput {
   graph: DependencyGraph;
   changes: ChangedFile[];
   impact: ImpactResult;
-  contracts: ContractChange[];
+  /** Finds contract changes behind each import, through re-exports. */
+  tracer: SymbolTracer;
   removedPaths: Set<string>;
   manifests?: ManifestChange[];
   /** Upper bound on nodes; the farthest dependents are dropped first. Default 80. */
@@ -164,7 +166,7 @@ export interface ImpactGraphInput {
  * Every edge comes from a real import found in the code (or a manifest entry for packages).
  */
 export async function buildImpactGraph(input: ImpactGraphInput): Promise<ImpactGraph> {
-  const { root, graph, changes, impact, contracts, removedPaths } = input;
+  const { root, graph, changes, impact, tracer, removedPaths } = input;
   const maxNodes = input.maxNodes ?? 80;
   const nodes = new Map<string, ImpactGraphNode>();
   let truncated = 0;
@@ -247,14 +249,6 @@ export async function buildImpactGraph(input: ImpactGraphInput): Promise<ImpactG
     if (nodes.has(id) && nodes.has(manifest)) edges.push({ from: manifest, to: id, specifier: pkg, kind: 'manifest', symbols: [], relation: 'dependency' });
   }
 
-  const affected = new Map<string, Map<string, 'removed' | 'changed'>>();
-  for (const c of contracts) {
-    if (c.change === 'added' || c.compatible) continue;
-    const m = affected.get(c.file) ?? new Map<string, 'removed' | 'changed'>();
-    m.set(c.symbol, c.change === 'removed' ? 'removed' : 'changed');
-    affected.set(c.file, m);
-  }
-
   const seen = new Set<string>();
   for (const e of graph.edges) {
     if (!nodes.has(e.from) || !nodes.has(e.to)) continue;
@@ -263,12 +257,8 @@ export async function buildImpactGraph(input: ImpactGraphInput): Promise<ImpactG
     seen.add(key);
     const b = bindings.get(e.from)?.get(e.specifier);
     const symbols = b?.symbols ?? [];
-    const target = affected.get(e.to);
-    const hits: { symbol: string; change: 'removed' | 'changed' }[] = [];
     const wholeModule = symbols.includes('*') || !b;
-    if (target) {
-      for (const [symbol, change] of target) if (wholeModule || symbols.includes(symbol)) hits.push({ symbol, change });
-    }
+    const hits: AffectedSymbol[] = (await Promise.all((wholeModule ? ['*'] : symbols).map((s) => tracer.affectedBy(e.to, s)))).flat();
     const deleted = removedPaths.has(e.to);
     const exact = !wholeModule;
     const relation: ImpactGraphEdge['relation'] = deleted || hits.some((h) => h.change === 'removed' && exact)

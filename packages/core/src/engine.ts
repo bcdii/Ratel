@@ -5,12 +5,12 @@ import { diffContracts } from './contracts.js';
 import { buildDependencyGraph, ImportCache } from './dependency.js';
 import { parsePatch, type ParsedPatch } from './diff.js';
 import { currentBranch, getChanges, getPatch, headSha, isGitRepo, readAtRevision, resolveRevision } from './git.js';
-import { computeImpact } from './impact.js';
 import { buildImpactGraph } from './impact-graph.js';
 import { assessScope } from './intent.js';
 import { diffPackageJson } from './manifest.js';
 import { evaluateRisks, type ProtectionRule } from './protection.js';
 import { isIgnoredPath, listProjectFiles, resolveProjectRoot } from './scanner.js';
+import { SymbolTracer } from './symbols.js';
 import type { AnalysisReport, ChangedFile, ChangeIntent, ContractChange, ManifestChange, Severity } from './types.js';
 import { isSourceFile, maxSeverity, SEVERITY_ORDER } from './util.js';
 
@@ -121,13 +121,14 @@ export async function analyze(options: AnalyzeOptions): Promise<AnalysisReport> 
   // Impact
   const changedPaths = [...new Set([...changes.map((c) => c.path), ...removedPaths])];
   const maxDepth = options.maxDepth ?? 10;
-  const impact = computeImpact(graph, changedPaths, maxDepth);
+  const tracer = new SymbolTracer(root, graph, { contracts, removedPaths });
+  const impact = await tracer.impact(changedPaths, maxDepth);
 
   const dependentCounts = new Map<string, number>();
   const directDependents = new Map<string, string[]>();
   for (const file of changedPaths) {
-    const single = computeImpact(graph, [file], maxDepth);
     if (!isSourceFile(file)) continue;
+    const single = await tracer.impact([file], maxDepth);
     dependentCounts.set(file, single.direct.length + single.transitive.length);
     directDependents.set(file, single.direct.map((d) => d.path));
   }
@@ -139,7 +140,7 @@ export async function analyze(options: AnalyzeOptions): Promise<AnalysisReport> 
     }
   }
 
-  const impactGraph = await buildImpactGraph({ root, graph, changes, impact, contracts, removedPaths, manifests });
+  const impactGraph = await buildImpactGraph({ root, graph, changes, impact, tracer, removedPaths, manifests });
 
   const scope = options.intent ? assessScope(options.intent, changes, graph, patches) : undefined;
 

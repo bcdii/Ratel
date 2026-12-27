@@ -7,7 +7,6 @@ import {
   analyze,
   AnalysisError,
   buildDependencyGraph,
-  computeImpact,
   dependenciesOf,
   dependentsOf,
   isSeverity,
@@ -23,6 +22,7 @@ import {
   toMarkdown,
   toText,
   topHubs,
+  traceImpact,
   type AnalysisReport,
   type ChangeIntent,
 } from '@ratel-dev/core';
@@ -174,7 +174,7 @@ async function cmdDeps(args: string[]): Promise<number> {
   const files = await listProjectFiles(root);
   if (!files.includes(file)) throw new UsageError(`${file} is not a file of the project at ${root}`);
   const graph = await buildDependencyGraph(root, files);
-  const impact = computeImpact(graph, [file]);
+  const impact = await traceImpact(root, graph, [file]);
 
   const lines = [paint('bold', file), '', paint('bold', 'Imports')];
   const deps = dependenciesOf(graph, file);

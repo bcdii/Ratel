@@ -59,7 +59,8 @@ analyze({ root, base = HEAD, intent? })
              (arquivos apagados/renomeados entram como "nós fantasmas" para
               que seus dependentes continuem visíveis)
   6. contracts ← exports(base) × exports(working tree) para cada arquivo alterado
-  7. impact ← BFS no grafo reverso a partir dos arquivos alterados
+  7. impact ← BFS no grafo reverso a partir dos arquivos alterados, por símbolo ao
+              atravessar re-exports (4.2.1)
   8. manifests ← diff semântico de package.json (deps, scripts)
   9. scope ← intenção × arquivos alterados (se houver intenção)
  10. risks ← regras de proteção sobre tudo acima
@@ -78,6 +79,12 @@ Limitações conhecidas do MVP: `extends` de tsconfig não é seguido; `exports`
 ### 4.2 Contratos
 
 Para cada arquivo fonte alterado, extrai a "superfície pública": funções, classes (membros não privados), interfaces, types, enums, variáveis exportadas, re-exports, `export default` e CommonJS (`module.exports`, `exports.x`). Cada símbolo vira uma assinatura normalizada; o diff gera `removed`, `added` e `changed`. Mudanças só no corpo de funções **não** são mudanças de contrato.
+
+#### 4.2.1 Re-exports (barrels)
+
+Um arquivo que só repassa símbolos (`export { x } from`, `export * from`, `export * as ns from`, `import` seguido de `export`) não espalha o impacto para todos os seus importadores: só é afetado quem usa um símbolo que vem de um arquivo alterado. O rastreio segue cadeias de barrels, renomeações (`foo as bar`), `import type`/`export type` e entradas de pacotes do workspace, e a mudança de contrato chega ao importador final com o arquivo que declara o símbolo.
+
+`import * as`, `import './x'`, `require` sem desestruturação e `import()` contam como uso do módulo inteiro. Se os exports de um arquivo não puderem ser listados, todos os importadores são considerados.
 
 ### 4.3 Regras de proteção (MVP)
 

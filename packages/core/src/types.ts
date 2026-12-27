@@ -106,6 +106,17 @@ export interface ImportBinding {
   uses?: SymbolUse[];
 }
 
+/** An imported symbol whose public contract changed incompatibly. */
+export interface AffectedSymbol {
+  /** Name used by the importer. */
+  symbol: string;
+  change: 'removed' | 'changed';
+  /** File that declares it, when the import goes through re-exports. */
+  file?: string;
+  /** Name in the declaring file, when a re-export renames it. */
+  declaredAs?: string;
+}
+
 export interface ImpactGraphNode {
   path: string;
   /** changed: altered in this change; dependency: imported by a changed file; dependent: depends on a changed file. */
@@ -143,7 +154,7 @@ export interface ImpactGraphEdge {
   /** Where the imported names are used in the importing file. */
   uses?: SymbolUse[];
   /** Imported symbols whose public contract changed incompatibly in this change. */
-  affected?: { symbol: string; change: 'removed' | 'changed' }[];
+  affected?: AffectedSymbol[];
   targetDeleted?: boolean;
 }
 

@@ -6,6 +6,7 @@ export * from './scanner.js';
 export * from './dependency.js';
 export * from './impact.js';
 export * from './impact-graph.js';
+export { SymbolTracer, traceImpact } from './symbols.js';
 export * from './contracts.js';
 export * from './manifest.js';
 export * from './intent.js';

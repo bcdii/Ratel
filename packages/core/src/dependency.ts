@@ -29,6 +29,8 @@ interface WorkspacePackage {
   name: string;
   dir: string;
   entries: string[];
+  /** `exports` field: subpath ('.', './client', './features/*') -> files, relative to the root. */
+  exports: Map<string, string[]>;
 }
 
 export interface ResolverContext {
@@ -41,7 +43,14 @@ export interface ResolverContext {
 /** Extracts module specifiers (imports, re-exports, require, dynamic import) from source text. */
 export function parseImports(content: string): string[] {
   const info = ts.preProcessFile(content, true, true);
-  return unique(info.importedFiles.map((f) => f.fileName));
+  const specifiers = info.importedFiles.map((f) => f.fileName);
+  // preProcessFile misses `export * as ns from`.
+  if (/\bexport\s+(type\s+)?\*\s*as\b/.test(content)) {
+    for (const st of ts.createSourceFile('module.tsx', content, ts.ScriptTarget.Latest).statements) {
+      if (ts.isExportDeclaration(st) && st.moduleSpecifier && ts.isStringLiteral(st.moduleSpecifier)) specifiers.push(st.moduleSpecifier.text);
+    }
+  }
+  return unique(specifiers);
 }
 
 function firstExisting(candidates: string[], files: Set<string>): string | undefined {
@@ -100,7 +109,7 @@ export function resolveImport(fromFile: string, specifier: string, ctx: Resolver
   const ws = ctx.workspacePackages.find((p) => p.name === pkgName);
   if (ws) {
     const sub = specifier.slice(pkgName.length).replace(/^\//, '');
-    const bases = sub ? [posix.join(ws.dir, sub), posix.join(ws.dir, 'src', sub)] : ws.entries;
+    const bases = [...exportTargets(ws, sub), ...(sub ? [posix.join(ws.dir, sub), posix.join(ws.dir, 'src', sub)] : ws.entries)];
     for (const b of bases) {
       const hit = resolvePath(b, ctx.files);
       if (hit) return { kind: 'internal', path: hit };
@@ -113,6 +122,39 @@ export function resolveImport(fromFile: string, specifier: string, ctx: Resolver
   }
 
   return { kind: 'external', packageName: pkgName };
+}
+
+/** Every file named by an `exports` entry, whatever the condition (`types`, `import`, `default`, ...). */
+function exportFiles(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (value && typeof value === 'object') return Object.values(value).flatMap(exportFiles);
+  return [];
+}
+
+function parsePackageExports(dir: string, value: unknown): Map<string, string[]> {
+  const out = new Map<string, string[]>();
+  if (!value) return out;
+  const isSubpaths = typeof value === 'object' && Object.keys(value).some((k) => k.startsWith('.'));
+  for (const [subpath, target] of isSubpaths ? Object.entries(value) : [['.', value] as const]) {
+    out.set(subpath, exportFiles(target).map((f) => posix.join(dir, f)));
+  }
+  return out;
+}
+
+function exportTargets(ws: WorkspacePackage, sub: string): string[] {
+  const subpath = sub ? `./${sub}` : '.';
+  const exact = ws.exports.get(subpath);
+  if (exact) return exact;
+  for (const [pattern, targets] of ws.exports) {
+    const star = pattern.indexOf('*');
+    if (star < 0) continue;
+    const prefix = pattern.slice(0, star);
+    const suffix = pattern.slice(star + 1);
+    if (subpath.length < prefix.length + suffix.length || !subpath.startsWith(prefix) || !subpath.endsWith(suffix)) continue;
+    const captured = subpath.slice(prefix.length, subpath.length - suffix.length);
+    return targets.map((t) => t.replaceAll('*', () => captured));
+  }
+  return [];
 }
 
 async function readJson(file: string): Promise<Record<string, unknown> | undefined> {
@@ -158,7 +200,7 @@ export async function createResolverContext(root: string, files: string[], extra
       if (typeof value === 'string') entries.push(posix.join(dir, value));
     }
     entries.push(posix.join(dir, 'src/index'), posix.join(dir, 'index'));
-    ctx.workspacePackages.push({ name: pkg.name, dir, entries });
+    ctx.workspacePackages.push({ name: pkg.name, dir, entries, exports: parsePackageExports(dir, pkg.exports) });
   }
 
   return ctx;

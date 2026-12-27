@@ -1157,7 +1157,7 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
             ) : affected.length ? (
               <ul className="mm-aff">
                 {affected.map((a) => {
-                  const c = report.contracts.find((x) => x.file === e.to && x.symbol === a.symbol);
+                  const c = report.contracts.find((x) => x.file === (a.file ?? e.to) && x.symbol === (a.declaredAs ?? a.symbol));
                   return (
                     <li key={a.symbol} className={a.change === 'removed' ? 'tone-bad' : 'tone-warn'}>
                       <code>{a.symbol}</code> {a.change === 'removed' ? t('was removed: this use will fail.') : t('changed signature: calls may break.')}
@@ -1281,7 +1281,7 @@ export function MapDetail({ report, selection, onClose, onSelect, onOpenDiff, on
     ) : (
       t('Imports a changed file.')
     );
-    const aff = graph.edges.filter((e) => e.from === n.path).flatMap((e) => (e.affected ?? []).map((a) => ({ ...a, file: e.to })));
+    const aff = graph.edges.filter((e) => e.from === n.path).flatMap((e) => (e.affected ?? []).map((a) => ({ ...a, file: a.file ?? e.to })));
     const deleted = graph.edges.find((e) => e.from === n.path && e.targetDeleted);
     consequence =
       n.state === 'broken' ? (
