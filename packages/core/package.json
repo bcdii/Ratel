@@ -1,6 +1,6 @@
 {
   "name": "@ratel-dev/core",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Ratel core engine: scanning, git, dependency, impact, protection and reporting.",
   "license": "MIT",
   "type": "module",
